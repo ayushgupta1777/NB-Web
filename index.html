@@ -112,13 +112,15 @@
                 </div>
                 <span class="font-bold text-xl tracking-tight hidden sm:block">Night Bus</span>
             </div>
-            <div class="hidden lg:flex items-center gap-8 text-sm font-medium text-zinc-300">
-                <a href="#services" data-i18n="nav_bus" class="hover:text-white transition-colors">Bus</a>
-                <a href="#yatra" data-i18n="nav_yatras" class="hover:text-white transition-colors">Yatras</a>
+            <div class="hidden lg:flex items-center gap-6 text-sm font-medium text-zinc-300">
+                <a href="booking.html" class="hover:text-emerald-400 transition-colors flex items-center gap-1.5"><i class="ri-ticket-2-line text-emerald-400"></i> Book Bus</a>
+                <a href="booking.html" class="hover:text-amber-400 transition-colors flex items-center gap-1.5"><i class="ri-ancient-gate-line text-amber-400"></i> Yatras</a>
+                <a href="staff.html" class="hover:text-sky-400 transition-colors flex items-center gap-1.5"><i class="ri-shield-check-line text-sky-400"></i> Staff Portal</a>
+                <a href="portal.html" class="hover:text-purple-400 transition-colors flex items-center gap-1.5"><i class="ri-dashboard-3-line text-purple-400"></i> Simulator</a>
                 <a href="#services" onclick="switchEcoTab('eco-events', document.querySelector('.eco-tab[onclick*=\'eco-events\']'))" class="hover:text-white transition-colors">Events</a>
-                <a href="#services" onclick="switchEcoTab('eco-business', document.querySelector('.eco-tab[onclick*=\'eco-business\']'))" class="hover:text-emerald-400 transition-colors">Partner with Us</a>
+                <a href="#services" onclick="switchEcoTab('eco-business', document.querySelector('.eco-tab[onclick*=\'eco-business\']'))" class="hover:text-emerald-400 transition-colors">Partner</a>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3">
                 <!-- Language Toggle -->
                 <div
                     class="hidden sm:flex items-center gap-1 text-xs font-bold bg-white/5 border border-white/10 px-3 py-1.5 rounded-lg hover:bg-white/10 transition-colors">
@@ -128,9 +130,14 @@
                     <button id="btn-hi" onclick="setLanguage('hi')"
                         class="text-zinc-400 hover:text-emerald-400 transition-colors">HI</button>
                 </div>
+                <button onclick="window.location.href='booking.html'"
+                    class="text-sm font-semibold bg-emerald-500 text-zinc-950 px-5 py-2.5 rounded-full hover:bg-emerald-400 transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] flex items-center gap-1.5">
+                    <i class="ri-ticket-2-fill"></i> Book Now
+                </button>
                 <button onclick="window.location.href='bundle-builder.html'" data-i18n="nav_plan_trip"
-                    class="text-sm font-medium bg-emerald-500 text-zinc-950 px-6 py-2.5 rounded-full hover:bg-emerald-400 transition-colors emerald-glow">Plan
-                    a Trip</button>
+                    class="hidden md:flex text-sm font-medium bg-white/10 hover:bg-white/20 text-white px-5 py-2.5 rounded-full transition-colors">
+                    Plan Trip
+                </button>
             </div>
         </div>
     </nav>

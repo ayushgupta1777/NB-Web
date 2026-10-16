@@ -65,11 +65,26 @@ app.post('/api/send-enquiry', async (req, res) => {
     }
 });
 
-// Fallback to index.html for any root requests
+// Booking and Yatra routes (Customer Flow)
+app.get(['/yatra', '/yatrabooking', '/yatra-booking', '/booking'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'booking.html'));
+});
+
+// Staff / Conductor Operations routes (Staff Flow)
+app.get(['/staff', '/crew', '/verifier'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'staff.html'));
+});
+
+// Unified Dual-Role Testing Cockpit (Side-by-side or tabbed)
+app.get(['/portal', '/simulator', '/test-app'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'portal.html'));
+});
+
+// Fallback to index.html for root requests
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+    console.log(`Night Bus Web Server running on http://localhost:${PORT}`);
 });

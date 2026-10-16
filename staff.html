@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Night Bus Crew Operations | Conductor & Driver Ticket Verifier</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- QR Scanner Library (html5-qrcode) -->
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+    <style>
+        :root {
+            --bg-base: #07090e;
+            --bg-card: rgba(18, 22, 34, 0.85);
+            --bg-card-hover: rgba(26, 32, 50, 0.9);
+            --bg-glass: rgba(255, 255, 255, 0.04);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(14, 165, 233, 0.3);
+            
+            --sky-primary: #0284c7;
+            --sky-accent: #38bdf8;
+            --sky-glow: rgba(56, 189, 248, 0.25);
+
+            --emerald: #10b981;
+            --emerald-glow: rgba(16, 185, 129, 0.25);
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-muted: #64748b;
+            
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --font-main: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse 60% 40% at 50% -10%, rgba(14, 165, 233, 0.15), transparent),
+                radial-gradient(circle 300px at 90% 80%, rgba(16, 185, 129, 0.08), transparent);
+            background-attachment: fixed;
+            padding-bottom: 80px;
+        }
+
+        /* Top Bar */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            background: rgba(7, 9, 14, 0.85);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--sky-primary), #0369a1);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #fff;
+            box-shadow: 0 0 20px var(--sky-glow);
+        }
+
+        .brand-text h1 {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-text .role-badge {
+            background: rgba(14, 165, 233, 0.18);
+            color: var(--sky-accent);
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-text p {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Server status indicator pill */
+        .env-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .env-pill:hover {
+            border-color: var(--sky-accent);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--emerald);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
+        }
+
+        .btn-switch-role {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-switch-role:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        /* Trip Header Card */
+        .trip-header-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .trip-header-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--sky-primary), var(--emerald));
+        }
+
+        .trip-info h2 {
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .trip-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 13px;
+            color: var(--text-sub);
+            flex-wrap: wrap;
+        }
+
+        .trip-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .trip-stats {
+            display: flex;
+            gap: 14px;
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .stat-badge .num {
+            font-size: 24px;
+            font-weight: 800;
+            font-family: var(--font-mono);
+        }
+
+        .stat-badge .lbl {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-badge.booked .num { color: var(--sky-accent); }
+        .stat-badge.boarded .num { color: var(--emerald); }
+        .stat-badge.pending .num { color: var(--amber); }
+
+        /* Main Grid */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Verification Panel */
+        .card-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            position: relative;
+        }
+
+        .panel-tabs {
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            margin-bottom: 20px;
+            border: 1px solid var(--border-glass);
+        }
+
+        .panel-tab {
+            flex: 1;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            background: transparent;
+            color: var(--text-sub);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .panel-tab.active {
+            background: var(--sky-primary);
+            color: #fff;
+            box-shadow: 0 0 16px var(--sky-glow);
+        }
+
+        /* Camera Scanner View */
+        .scanner-view-wrapper {
+            position: relative;
+            background: #000;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 2px dashed rgba(56, 189, 248, 0.4);
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qr-reader {
+            width: 100% !important;
+            border: none !important;
+        }
+
+        #qr-reader__scan_region video {
+            object-fit: cover !important;
+            border-radius: var(--radius-md);
+        }
+
+        .scanner-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .scan-target {
+            width: 200px;
+            height: 200px;
+            border: 2px solid var(--sky-accent);
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+        }
+
+        .scan-target::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--sky-accent);
+            box-shadow: 0 0 8px var(--sky-accent);
+            animation: scanLine 2s infinite ease-in-out;
+        }
+
+        @keyframes scanLine {
+            0% { top: 10%; opacity: 0.2; }
+            50% { top: 90%; opacity: 1; }
+            100% { top: 10%; opacity: 0.2; }
+        }
+
+        .scanner-controls {
+            margin-top: 16px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-scan {
+            flex: 1;
+            padding: 12px;
+            background: linear-gradient(135deg, var(--sky-primary), #0284c7);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-scan:hover {
+            box-shadow: 0 0 20px var(--sky-glow);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Manual OTP Section */
+        .otp-container {
+            padding: 10px 0;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .input-text {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-text:focus {
+            border-color: var(--sky-accent);
+            box-shadow: 0 0 12px var(--sky-glow);
+        }
+
+        /* 6-digit OTP boxes matching mobile ManualVerificationScreen.js */
+        .otp-inputs {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+            margin: 12px 0 20px 0;
+        }
+
+        .otp-box {
+            width: 52px;
+            height: 56px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            color: var(--sky-accent);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .otp-box:focus {
+            border-color: var(--sky-accent);
+            box-shadow: 0 0 14px var(--sky-glow);
+            background: rgba(14, 165, 233, 0.1);
+        }
+
+        /* Passenger Manifest Table */
+        .manifest-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .manifest-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .manifest-title {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .manifest-filter-chips {
+            display: flex;
+            gap: 6px;
+        }
+
+        .filter-chip {
+            padding: 5px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            color: var(--text-sub);
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-chip.active {
+            background: rgba(14, 165, 233, 0.2);
+            border-color: var(--sky-accent);
+            color: #fff;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-glass);
+        }
+
+        .manifest-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .manifest-table th {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-sub);
+            border-bottom: 1px solid var(--border-glass);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .manifest-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .manifest-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .seat-badge-col {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            color: var(--sky-accent);
+            background: rgba(56, 189, 248, 0.1);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            display: inline-block;
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-status.boarded {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-status.pending {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--amber);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-board-row {
+            background: rgba(14, 165, 233, 0.15);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            color: var(--sky-accent);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-board-row:hover {
+            background: var(--sky-primary);
+            color: #fff;
+        }
+
+        /* Boarding Verified Celebration Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0f1523;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            padding: 32px 28px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 40px var(--emerald-glow);
+            animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        @keyframes modalPop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .success-circle {
+            width: 72px;
+            height: 72px;
+            background: rgba(16, 185, 129, 0.15);
+            border: 2px solid var(--emerald);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 36px;
+            color: var(--emerald);
+            box-shadow: 0 0 30px var(--emerald-glow);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .modal-subtitle {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 24px;
+        }
+
+        .ticket-receipt-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            text-align: left;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .receipt-item .lbl {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .receipt-item .val {
+            font-weight: 700;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .btn-modal-close {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--emerald), #059669);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-close:hover {
+            box-shadow: 0 0 20px var(--emerald-glow);
+            transform: translateY(-1px);
+        }
+
+        /* Quick Demo Test Bar */
+        .quick-test-bar {
+            background: rgba(14, 165, 233, 0.08);
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            border-radius: var(--radius-md);
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .quick-test-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-pill-action {
+            background: rgba(14, 165, 233, 0.2);
+            border: 1px solid rgba(14, 165, 233, 0.35);
+            color: var(--sky-accent);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-pill-action:hover {
+            background: var(--sky-primary);
+            color: #fff;
+        }
+
+        /* Diagnostic Drawer */
+        .diag-drawer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 14, 22, 0.95);
+            backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border-glass);
+            z-index: 99;
+            transition: max-height 0.3s ease;
+            max-height: 44px;
+            overflow: hidden;
+        }
+
+        .diag-drawer.open {
+            max-height: 280px;
+        }
+
+        .diag-toggle-bar {
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .diag-body {
+            padding: 0 24px 20px;
+            max-height: 220px;
+            overflow-y: auto;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .log-entry {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            gap: 12px;
+        }
+
+        .log-entry .time { color: var(--text-muted); }
+        .log-entry .method { color: var(--sky-accent); font-weight: 700; }
+        .log-entry .status { color: var(--emerald); font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+        <a href="/" class="brand-badge">
+            <div class="brand-icon">
+                <i class="ri-shield-check-line"></i>
+            </div>
+            <div class="brand-text">
+                <h1>Night Bus <span class="role-badge">Crew Operations</span></h1>
+                <p>Driver & Conductor Boarding Verifier</p>
+            </div>
+        </a>
+
+        <div class="nav-actions">
+            <!-- Server Connectivity Toggle -->
+            <div class="env-pill" id="env-toggle" title="Click to toggle between Production API and Localhost">
+                <span class="pulse-dot" id="env-pulse"></span>
+                <span id="env-label">PROD: server.nightbusjourney.com</span>
+                <span style="color:var(--text-muted);" id="env-ping">(32ms)</span>
+            </div>
+
+            <!-- Switch to Customer Flow -->
+            <a href="/booking" class="btn-switch-role">
+                <i class="ri-user-shared-line"></i>
+                <span>Switch to Customer Booking</span>
+            </a>
+
+            <!-- Open Split-Screen Testing Portal -->
+            <a href="/portal" class="btn-switch-role" style="background:rgba(56, 189, 248, 0.15); border-color:var(--border-accent); color:var(--sky-accent);">
+                <i class="ri-layout-masonry-line"></i>
+                <span>Dual Cockpit</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Trip Status Header -->
+        <div class="trip-header-card">
+            <div class="trip-info">
+                <h2>
+                    <i class="ri-bus-wifi-line" style="color:var(--sky-accent);"></i>
+                    <span>Bus MP-09-NB-1008 &bull; Night Superfast</span>
+                </h2>
+                <div class="trip-meta">
+                    <span><i class="ri-map-pin-2-line"></i> Indore ISBT &rarr; Bhopal Nadra Bus Stand</span>
+                    <span><i class="ri-calendar-event-line"></i> Today's Schedule (21:30 Departure)</span>
+                    <span><i class="ri-steering-2-line"></i> Crew: Rajesh Verma (Capt.) &bull; Mohan (Conductor)</span>
+                </div>
+            </div>
+
+            <div class="trip-stats">
+                <div class="stat-badge booked">
+                    <div class="num" id="stat-total">32</div>
+                    <div class="lbl">Total Booked</div>
+                </div>
+                <div class="stat-badge boarded">
+                    <div class="num" id="stat-boarded">18</div>
+                    <div class="lbl">Boarded</div>
+                </div>
+                <div class="stat-badge pending">
+                    <div class="num" id="stat-pending">14</div>
+                    <div class="lbl">Pending</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Demo Helper Bar -->
+        <div class="quick-test-bar">
+            <div>
+                <strong style="color:var(--sky-accent);"><i class="ri-flashlight-line"></i> Fast-Track QA Testing:</strong>
+                <span style="color:var(--text-sub); margin-left: 6px;">Select any pending passenger below or autofill sample OTPs with 1 click.</span>
+            </div>
+            <div class="quick-test-actions">
+                <button class="btn-pill-action" onclick="autofillDemoOTP('482910', 'NB-772910')">Autofill Seat L2 (OTP: 482910)</button>
+                <button class="btn-pill-action" onclick="autofillDemoOTP('619402', 'NB-884192')">Autofill Seat U1 (OTP: 619402)</button>
+                <button class="btn-pill-action" onclick="resetManifest()">Reset Manifest</button>
+            </div>
+        </div>
+
+        <!-- Main Layout Grid -->
+        <div class="grid-layout">
+            
+            <!-- Left Column: Verification Panel (QR Scanner + Manual 6-Digit OTP) -->
+            <div class="card-panel">
+                <div class="panel-tabs">
+                    <button class="panel-tab active" id="tab-btn-otp" onclick="switchVerifierTab('otp')">
+                        <i class="ri-keypad-line"></i> Manual 6-Digit OTP
+                    </button>
+                    <button class="panel-tab" id="tab-btn-qr" onclick="switchVerifierTab('qr')">
+                        <i class="ri-qr-code-line"></i> Live Camera QR Scan
+                    </button>
+                </div>
+
+                <!-- Manual OTP Verification View (Replicates ManualVerificationScreen.js) -->
+                <div id="view-otp" class="otp-container">
+                    <div class="form-group">
+                        <label>Booking PNR or Segment Reference</label>
+                        <input type="text" id="input-booking-id" class="input-text" placeholder="e.g. NB-772910 or SEG-9012" value="NB-772910">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Customer 6-Digit Boarding OTP</label>
+                        <div class="otp-inputs" id="otp-group">
+                            <input type="text" maxlength="1" class="otp-box" data-idx="0" value="4">
+                            <input type="text" maxlength="1" class="otp-box" data-idx="1" value="8">
+                            <input type="text" maxlength="1" class="otp-box" data-idx="2" value="2">
+                            <input type="text" maxlength="1" class="otp-box" data-idx="3" value="9">
+                            <input type="text" maxlength="1" class="otp-box" data-idx="4" value="1">
+                            <input type="text" maxlength="1" class="otp-box" data-idx="5" value="0">
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn-scan" onclick="handleVerifyOTP()">
+                            <i class="ri-shield-check-fill"></i>
+                            <span>Verify & Mark Boarded</span>
+                        </button>
+                        <button class="btn-secondary" onclick="clearOTPInputs()">
+                            <i class="ri-refresh-line"></i>
+                        </button>
+                    </div>
+
+                    <div style="margin-top:16px; font-size:12px; color:var(--text-muted); line-height: 1.5;">
+                        <i class="ri-information-line"></i> Matches mobile endpoint <code>POST /api/staff/verify-boarding</code> with payload <code>{ segmentId, otp, method: 'otp' }</code>.
+                    </div>
+                </div>
+
+                <!-- Camera QR Code Scanner View (Replicates QRScannerScreen.js) -->
+                <div id="view-qr" style="display: none;">
+                    <div class="scanner-view-wrapper">
+                        <div id="qr-reader"></div>
+                        <div class="scanner-overlay" id="scanner-overlay">
+                            <div class="scan-target"></div>
+                        </div>
+                    </div>
+
+                    <div class="scanner-controls">
+                        <button class="btn-scan" id="btn-toggle-camera" onclick="toggleCameraScanning()">
+                            <i class="ri-camera-lens-line"></i>
+                            <span id="btn-camera-text">Start Webcam Scanner</span>
+                        </button>
+                        <button class="btn-secondary" onclick="simulateQRScanDemo()">
+                            <i class="ri-qr-scan-2-line"></i> Simulate Scan
+                        </button>
+                    </div>
+
+                    <div style="margin-top:16px; font-size:12px; color:var(--text-muted); line-height: 1.5;">
+                        <i class="ri-camera-switch-line"></i> Uses device camera to decode JSON tickets: <code>{"segmentId":"...","pnr":"...","otp":"..."}</code>.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Passenger Manifest Table -->
+            <div class="manifest-card">
+                <div class="manifest-header">
+                    <div class="manifest-title">
+                        <i class="ri-user-star-line" style="color:var(--sky-accent);"></i>
+                        <span>Live Passenger Manifest</span>
+                    </div>
+
+                    <div class="manifest-filter-chips">
+                        <button class="filter-chip active" onclick="filterManifest('all')">All (<span id="count-all">6</span>)</button>
+                        <button class="filter-chip" onclick="filterManifest('pending')">Pending (<span id="count-pending">3</span>)</button>
+                        <button class="filter-chip" onclick="filterManifest('boarded')">Boarded (<span id="count-boarded">3</span>)</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="manifest-table">
+                        <thead>
+                            <tr>
+                                <th>Seat</th>
+                                <th>Passenger</th>
+                                <th>Boarding Point</th>
+                                <th>PNR</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="manifest-table-body">
+                            <!-- Injected dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Boarding Verified Celebration Modal -->
+    <div class="modal-backdrop" id="verify-modal">
+        <div class="modal-content">
+            <div class="success-circle">
+                <i class="ri-check-line"></i>
+            </div>
+            <h3 class="modal-title">Passenger Verified!</h3>
+            <p class="modal-subtitle">Passenger has been safely boarded onto the bus</p>
+
+            <div class="ticket-receipt-card">
+                <div class="receipt-item">
+                    <div class="lbl">Passenger Name</div>
+                    <div class="val" id="rec-name">Ayush Sharma</div>
+                </div>
+                <div class="receipt-item">
+                    <div class="lbl">Seat Number</div>
+                    <div class="val" id="rec-seat" style="color:var(--sky-accent);">L2 (Lower Sleeper)</div>
+                </div>
+                <div class="receipt-item">
+                    <div class="lbl">PNR Reference</div>
+                    <div class="val" id="rec-pnr" style="font-family:var(--font-mono);">NB-772910</div>
+                </div>
+                <div class="receipt-item">
+                    <div class="lbl">Boarding Point</div>
+                    <div class="val" id="rec-stop">Vijay Nagar Square</div>
+                </div>
+                <div class="receipt-item">
+                    <div class="lbl">Method</div>
+                    <div class="val" id="rec-method">OTP Verification</div>
+                </div>
+                <div class="receipt-item">
+                    <div class="lbl">Timestamp</div>
+                    <div class="val" id="rec-time">21:14:02</div>
+                </div>
+            </div>
+
+            <button class="btn-modal-close" onclick="closeVerificationModal()">
+                <i class="ri-check-double-line"></i> Done & Return to Manifest
+            </button>
+        </div>
+    </div>
+
+    <!-- Collapsible Diagnostic Drawer -->
+    <div class="diag-drawer" id="diag-drawer">
+        <div class="diag-toggle-bar" onclick="toggleDiagnostics()">
+            <span><i class="ri-terminal-box-line"></i> Staff Verifier Diagnostics & Network Trace</span>
+            <span id="diag-arrow"><i class="ri-arrow-up-s-line"></i></span>
+        </div>
+        <div class="diag-body" id="diag-logs">
+            <div class="log-entry">
+                <span class="time">[21:10:00]</span>
+                <span class="method">SYS</span>
+                <span>Staff Operations Portal initialized. Ready for OTP and QR scanning.</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Server Endpoint Configuration
+        let API_BASE_URL = 'https://server.nightbusjourney.com/api';
+        let isLocalhost = false;
+        let html5QrScanner = null;
+        let isScannerRunning = false;
+        let currentFilter = 'all';
+
+        // Sample Manifest State matching mobile app DB schema
+        let passengers = [
+            { id: 'SEG-9011', pnr: 'NB-772910', seat: 'L2', name: 'Ayush Sharma', age: 24, gender: 'Male', phone: '+91 98260 11223', stop: 'Vijay Nagar Square', otp: '482910', status: 'pending', time: null },
+            { id: 'SEG-9012', pnr: 'NB-772910', seat: 'L3', name: 'Sneha Patel', age: 23, gender: 'Female', phone: '+91 98260 11224', stop: 'Vijay Nagar Square', otp: '482910', status: 'pending', time: null },
+            { id: 'SEG-9013', pnr: 'NB-884192', seat: 'U1', name: 'Vikram Rajput', age: 31, gender: 'Male', phone: '+91 97130 55443', stop: 'Palasia Point', otp: '619402', status: 'pending', time: null },
+            { id: 'SEG-9008', pnr: 'NB-110293', seat: 'L1', name: 'Pooja Tiwari', age: 28, gender: 'Female', phone: '+91 99260 44332', stop: 'Indore ISBT Central', otp: '190283', status: 'boarded', time: '21:05:12' },
+            { id: 'SEG-9009', pnr: 'NB-339201', seat: 'U4', name: 'Amitabh Joshi', age: 45, gender: 'Male', phone: '+91 94250 88991', stop: 'Indore ISBT Central', otp: '772918', status: 'boarded', time: '21:07:44' },
+            { id: 'SEG-9010', pnr: 'NB-441209', seat: 'U5', name: 'Kavita Joshi', age: 42, gender: 'Female', phone: '+91 94250 88992', stop: 'Indore ISBT Central', otp: '772918', status: 'boarded', time: '21:07:44' }
+        ];
+
+        // Web Audio synthetic chime for instant boarding verification feedback
+        function playChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                osc.frequency.setValueAtTime(880.00, ctx.currentTime + 0.12); // A5
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.4);
+            } catch (e) {}
+        }
+
+        // Initialize Manifest on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderManifest();
+            setupOTPInputHandlers();
+            pingServer();
+
+            // Auto-load ticket if passed via URL parameters from Customer booking
+            const urlParams = new URLSearchParams(window.location.search);
+            const pnrParam = urlParams.get('pnr');
+            const otpParam = urlParams.get('otp');
+            if (pnrParam && otpParam) {
+                autofillDemoOTP(otpParam, pnrParam);
+                logDiag('AUTO', `Auto-loaded customer ticket: PNR ${pnrParam}, OTP ${otpParam}`);
+            }
+        });
+
+        // Setup 6-digit OTP Box auto-advance and backspace handling
+        function setupOTPInputHandlers() {
+            const boxes = document.querySelectorAll('.otp-box');
+            boxes.forEach((box, idx) => {
+                box.addEventListener('input', (e) => {
+                    const val = e.target.value;
+                    if (val.length === 1 && idx < boxes.length - 1) {
+                        boxes[idx + 1].focus();
+                    }
+                });
+
+                box.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !box.value && idx > 0) {
+                        boxes[idx - 1].focus();
+                    }
+                });
+
+                // Paste support (paste full 6 digits)
+                box.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const text = (e.clipboardData || window.clipboardData).getData('text').trim();
+                    if (/^\d{6}$/.test(text)) {
+                        text.split('').forEach((digit, i) => {
+                            if (boxes[i]) boxes[i].value = digit;
+                        });
+                        boxes[5].focus();
+                    }
+                });
+            });
+        }
+
+        function clearOTPInputs() {
+            document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+            document.getElementById('input-booking-id').value = '';
+            document.querySelector('.otp-box').focus();
+        }
+
+        function autofillDemoOTP(otpStr, pnrStr) {
+            document.getElementById('input-booking-id').value = pnrStr;
+            const boxes = document.querySelectorAll('.otp-box');
+            otpStr.split('').forEach((d, i) => {
+                if (boxes[i]) boxes[i].value = d;
+            });
+            switchVerifierTab('otp');
+            logDiag('SYS', `Autofilled demo credentials: PNR ${pnrStr}, OTP ${otpStr}`);
+        }
+
+        function switchVerifierTab(tab) {
+            const viewOtp = document.getElementById('view-otp');
+            const viewQr = document.getElementById('view-qr');
+            const btnOtp = document.getElementById('tab-btn-otp');
+            const btnQr = document.getElementById('tab-btn-qr');
+
+            if (tab === 'otp') {
+                viewOtp.style.display = 'block';
+                viewQr.style.display = 'none';
+                btnOtp.classList.add('active');
+                btnQr.classList.remove('active');
+                if (isScannerRunning) stopCameraScanning();
+            } else {
+                viewOtp.style.display = 'none';
+                viewQr.style.display = 'block';
+                btnOtp.classList.remove('active');
+                btnQr.classList.add('active');
+            }
+        }
+
+        // Render Manifest Table
+        function renderManifest() {
+            const tbody = document.getElementById('manifest-table-body');
+            tbody.innerHTML = '';
+
+            let filtered = passengers;
+            if (currentFilter === 'pending') filtered = passengers.filter(p => p.status === 'pending');
+            if (currentFilter === 'boarded') filtered = passengers.filter(p => p.status === 'boarded');
+
+            filtered.forEach(p => {
+                const tr = document.createElement('tr');
+                const isBoarded = p.status === 'boarded';
+
+                tr.innerHTML = `
+                    <td><span class="seat-badge-col">${p.seat}</span></td>
+                    <td>
+                        <div style="font-weight:600;">${p.name}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${p.gender}, ${p.age}y &bull; ${p.phone}</div>
+                    </td>
+                    <td>
+                        <div>${p.stop}</div>
+                        ${p.time ? `<div style="font-size:11px; color:var(--emerald);">Boarded at ${p.time}</div>` : ''}
+                    </td>
+                    <td><code style="font-family:var(--font-mono); color:var(--sky-accent);">${p.pnr}</code></td>
+                    <td>
+                        <span class="badge-status ${isBoarded ? 'boarded' : 'pending'}">
+                            <i class="ri-${isBoarded ? 'checkbox-circle-line' : 'time-line'}"></i>
+                            ${isBoarded ? 'Boarded' : 'Pending'}
+                        </span>
+                    </td>
+                    <td style="text-align:right;">
+                        ${isBoarded ? 
+                            `<span style="color:var(--emerald); font-size:12px; font-weight:600;"><i class="ri-check-line"></i> Verified</span>` :
+                            `<button class="btn-board-row" onclick="boardSinglePassenger('${p.id}')">
+                                <i class="ri-check-line"></i> Board
+                            </button>`
+                        }
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update Counts
+            const total = passengers.length;
+            const boarded = passengers.filter(p => p.status === 'boarded').length;
+            const pending = passengers.filter(p => p.status === 'pending').length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-boarded').innerText = boarded;
+            document.getElementById('stat-pending').innerText = pending;
+
+            document.getElementById('count-all').innerText = total;
+            document.getElementById('count-boarded').innerText = boarded;
+            document.getElementById('count-pending').innerText = pending;
+        }
+
+        function filterManifest(type) {
+            currentFilter = type;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            renderManifest();
+        }
+
+        // Verify OTP Handler
+        async function handleVerifyOTP() {
+            const boxes = document.querySelectorAll('.otp-box');
+            const otpValue = Array.from(boxes).map(b => b.value).join('');
+            const bookingId = document.getElementById('input-booking-id').value.trim();
+
+            if (otpValue.length !== 6) {
+                alert('Please enter a complete 6-digit Boarding OTP');
+                return;
+            }
+
+            logDiag('POST', `${API_BASE_URL}/staff/verify-boarding payload: { segmentId: "${bookingId}", otp: "${otpValue}", method: "otp" }`);
+
+            try {
+                // Try live API first
+                const res = await fetch(`${API_BASE_URL}/staff/verify-boarding`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ segmentId: bookingId, otp: otpValue, method: 'otp' })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    logDiag('200', `Server responded: ${JSON.stringify(data)}`);
+                    completeBoardingProcess(bookingId, otpValue, 'OTP Verification');
+                    return;
+                }
+            } catch (err) {
+                logDiag('WARN', `Live API unreachable: ${err.message}. Running local simulator engine.`);
+            }
+
+            // Local fallback simulation (matches manifest by OTP or PNR)
+            const match = passengers.find(p => (p.otp === otpValue || p.pnr === bookingId) && p.status === 'pending');
+            if (match) {
+                completeBoardingProcess(match.pnr, otpValue, 'OTP Verification', match);
+            } else {
+                alert('Verification Failed: Invalid OTP or passenger is already boarded.');
+                logDiag('ERR', `Verification failed for OTP ${otpValue}`);
+            }
+        }
+
+        // Board a single passenger
+        function boardSinglePassenger(segmentId) {
+            const passenger = passengers.find(p => p.id === segmentId);
+            if (passenger) {
+                completeBoardingProcess(passenger.pnr, passenger.otp, 'Direct Conductor Override', passenger);
+            }
+        }
+
+        // Complete Verification, Play Sound, Show Modal
+        function completeBoardingProcess(pnr, otp, method, matchedPassenger = null) {
+            const p = matchedPassenger || passengers.find(item => item.pnr === pnr || item.otp === otp) || passengers[0];
+            p.status = 'boarded';
+            p.time = new Date().toLocaleTimeString('en-US', { hour12: false });
+
+            playChime();
+
+            // Populate Modal
+            document.getElementById('rec-name').innerText = p.name;
+            document.getElementById('rec-seat').innerText = `${p.seat} (Sleeper Berth)`;
+            document.getElementById('rec-pnr').innerText = p.pnr;
+            document.getElementById('rec-stop').innerText = p.stop;
+            document.getElementById('rec-method').innerText = method;
+            document.getElementById('rec-time').innerText = p.time;
+
+            document.getElementById('verify-modal').style.display = 'flex';
+            logDiag('SUCCESS', `Passenger ${p.name} (Seat ${p.seat}) marked as BOARDED via ${method}`);
+            renderManifest();
+        }
+
+        function closeVerificationModal() {
+            document.getElementById('verify-modal').style.display = 'none';
+            clearOTPInputs();
+        }
+
+        function resetManifest() {
+            passengers.forEach((p, idx) => {
+                if (idx < 3) {
+                    p.status = 'pending';
+                    p.time = null;
+                } else {
+                    p.status = 'boarded';
+                    p.time = '21:05:00';
+                }
+            });
+            renderManifest();
+            logDiag('SYS', 'Manifest state reset for fresh QA testing session.');
+        }
+
+        // Camera QR Code Scanner Management
+        function toggleCameraScanning() {
+            if (isScannerRunning) {
+                stopCameraScanning();
+            } else {
+                startCameraScanning();
+            }
+        }
+
+        function startCameraScanning() {
+            const qrReaderDiv = document.getElementById('qr-reader');
+            html5QrScanner = new Html5Qrcode("qr-reader");
+
+            const config = { fps: 10, qrbox: { width: 220, height: 220 } };
+
+            html5QrScanner.start(
+                { facingMode: "environment" },
+                config,
+                onScanSuccess,
+                onScanFailure
+            ).then(() => {
+                isScannerRunning = true;
+                document.getElementById('btn-camera-text').innerText = 'Stop Webcam Scanner';
+                document.getElementById('scanner-overlay').style.display = 'none';
+                logDiag('SYS', 'Camera scanner started successfully.');
+            }).catch(err => {
+                alert('Camera permission denied or camera not found: ' + err);
+                logDiag('ERR', `Camera error: ${err}`);
+            });
+        }
+
+        function stopCameraScanning() {
+            if (html5QrScanner && isScannerRunning) {
+                html5QrScanner.stop().then(() => {
+                    html5QrScanner.clear();
+                    isScannerRunning = false;
+                    document.getElementById('btn-camera-text').innerText = 'Start Webcam Scanner';
+                    document.getElementById('scanner-overlay').style.display = 'flex';
+                    logDiag('SYS', 'Camera scanner stopped.');
+                });
+            }
+        }
+
+        function onScanSuccess(decodedText) {
+            logDiag('QR_SCAN', `Raw QR Code captured: ${decodedText}`);
+            let pnr = 'NB-772910';
+            let otp = '482910';
+
+            try {
+                if (decodedText.startsWith('{')) {
+                    const parsed = JSON.parse(decodedText);
+                    pnr = parsed.pnr || parsed.segmentId || pnr;
+                    otp = parsed.otp || otp;
+                } else {
+                    pnr = decodedText.trim();
+                }
+            } catch (e) {}
+
+            completeBoardingProcess(pnr, otp, 'Live Camera QR Scan');
+            stopCameraScanning();
+        }
+
+        function onScanFailure(error) {
+            // normal periodic non-detection
+        }
+
+        function simulateQRScanDemo() {
+            logDiag('SYS', 'Simulating Camera QR Scan with payload: {"pnr":"NB-772910","otp":"482910"}');
+            onScanSuccess(JSON.stringify({ pnr: 'NB-772910', otp: '482910', seat: 'L2' }));
+        }
+
+        // Diagnostics Logger
+        function logDiag(method, msg) {
+            const logs = document.getElementById('diag-logs');
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            const time = new Date().toLocaleTimeString();
+            entry.innerHTML = `<span class="time">[${time}]</span> <span class="method">${method}</span> <span>${msg}</span>`;
+            logs.appendChild(entry);
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function toggleDiagnostics() {
+            const drawer = document.getElementById('diag-drawer');
+            const arrow = document.getElementById('diag-arrow');
+            drawer.classList.toggle('open');
+            arrow.innerHTML = drawer.classList.contains('open') ? 
+                '<i class="ri-arrow-down-s-line"></i>' : 
+                '<i class="ri-arrow-up-s-line"></i>';
+        }
+
+        // Server Environment Switcher & Ping
+        document.getElementById('env-toggle').addEventListener('click', () => {
+            isLocalhost = !isLocalhost;
+            API_BASE_URL = isLocalhost ? 'http://localhost:5000/api' : 'https://server.nightbusjourney.com/api';
+            document.getElementById('env-label').innerText = isLocalhost ? 'LOCAL: localhost:5000' : 'PROD: server.nightbusjourney.com';
+            logDiag('SYS', `API Environment switched to ${API_BASE_URL}`);
+            pingServer();
+        });
+
+        async function pingServer() {
+            const t0 = performance.now();
+            try {
+                const res = await fetch(`${API_BASE_URL.replace('/api', '')}/health`, { method: 'GET', mode: 'cors' });
+                const lat = Math.round(performance.now() - t0);
+                document.getElementById('env-ping').innerText = `(${lat}ms)`;
+                document.getElementById('env-pulse').style.background = 'var(--emerald)';
+            } catch (e) {
+                document.getElementById('env-ping').innerText = '(Fallback)';
+                document.getElementById('env-pulse').style.background = 'var(--amber)';
+            }
+        }
+    </script>
+</body>
+</html>

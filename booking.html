@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth bg-zinc-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Night Bus | Live Booking & Yatra Portal</title>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { 
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: { 
+                        emerald: { 400: '#34d399', 500: '#10b981', 600: '#059669', 950: '#022c22' }, 
+                        zinc: { 850: '#1e1e24', 900: '#18181b', 950: '#09090b' },
+                        blue: { 400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb' }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- QR Code Generator -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <!-- Local CSS -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .seat-sleeper {
+            width: 48px;
+            height: 80px;
+            border-radius: 8px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .seat-chair {
+            width: 44px;
+            height: 48px;
+            border-radius: 8px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .seat-available {
+            background: rgba(39, 39, 42, 0.7);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            color: #d4d4d8;
+            cursor: pointer;
+        }
+        .seat-available:hover {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.15);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+        .seat-selected {
+            background: #10b981 !important;
+            border-color: #34d399 !important;
+            color: #09090b !important;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+            transform: scale(1.05);
+        }
+        .seat-booked {
+            background: rgba(24, 24, 27, 0.5) !important;
+            border: 1px dashed rgba(255, 255, 255, 0.08) !important;
+            color: #52525b !important;
+            cursor: not-allowed !important;
+            opacity: 0.6;
+        }
+        .seat-ladies {
+            border-color: #f43f5e !important;
+            background: rgba(244, 63, 94, 0.1) !important;
+        }
+        .ticket-cutout-left {
+            position: absolute;
+            left: -12px;
+            top: 65%;
+            width: 24px;
+            height: 24px;
+            background: #09090b;
+            border-radius: 50%;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        .ticket-cutout-right {
+            position: absolute;
+            right: -12px;
+            top: 65%;
+            width: 24px;
+            height: 24px;
+            background: #09090b;
+            border-radius: 50%;
+            border-left: 1px solid rgba(255,255,255,0.1);
+        }
+        @keyframes flowerFall {
+            0% { transform: translateY(-50px) rotate(0deg); opacity: 0.9; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+        }
+        .falling-flower {
+            position: fixed;
+            top: -40px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: flowerFall linear forwards;
+            font-size: 20px;
+        }
+    </style>
+</head>
+
+<body class="bg-zinc-950 text-white selection:bg-emerald-500/30 overflow-x-hidden min-h-screen flex flex-col relative font-sans">
+
+    <!-- Ambient Glowing Background Orbs -->
+    <div class="fixed top-10 left-1/4 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none -z-10 animate-pulse-slow"></div>
+    <div class="fixed bottom-10 right-1/4 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[140px] pointer-events-none -z-10"></div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <a href="index.html" class="flex items-center gap-3 group">
+                    <img src="CONTENT/logo_NB.png" onerror="this.src='assets/logo.png'" class="w-10 h-10 object-contain drop-shadow-[0_0_15px_rgba(16,185,129,0.4)] group-hover:scale-105 transition-transform" alt="Night Bus Logo">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-xl tracking-tight text-white">Night Bus</span>
+                            <span class="text-[10px] uppercase tracking-wider font-semibold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full border border-emerald-500/30">Live System</span>
+                        </div>
+                        <p class="text-xs text-zinc-400 hidden sm:block">App Booking & Yatra Engine Mirror</p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Server Status & Actions -->
+            <div class="flex items-center gap-3">
+                <div id="server-status-pill" class="flex items-center gap-2 text-xs font-mono bg-zinc-900/80 border border-white/10 px-3 py-1.5 rounded-full shadow-inner">
+                    <span id="server-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="server-status-text" class="text-zinc-300">Server: <strong class="text-emerald-400">Connected</strong></span>
+                    <span id="server-latency" class="text-zinc-500 text-[10px]">4ms</span>
+                </div>
+
+                <!-- Backend Switcher Modal Trigger -->
+                <button onclick="toggleConfigModal()" title="API Configuration" class="text-xs bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white px-3 py-2 rounded-xl border border-white/10 transition-all flex items-center gap-1.5">
+                    <i class="ri-settings-4-line text-emerald-400"></i>
+                    <span class="hidden md:inline">API Host</span>
+                </button>
+
+                <!-- Switch to Staff Verifier & Testing Cockpit -->
+                <a href="/staff" class="text-xs bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5">
+                    <i class="ri-shield-check-line text-sky-400"></i>
+                    <span class="hidden sm:inline">Staff Verifier</span>
+                </a>
+
+                <a href="/portal" class="text-xs bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5">
+                    <i class="ri-dashboard-line text-amber-400"></i>
+                    <span class="hidden sm:inline">Dual Cockpit</span>
+                </a>
+
+                <a href="index.html" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white px-3.5 py-2 rounded-xl border border-white/10 transition-colors flex items-center gap-1">
+                    <i class="ri-home-4-line"></i>
+                    <span class="hidden sm:inline">Home</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+
+        <!-- Top Dual-Mode Tabs -->
+        <div class="flex items-center justify-between flex-wrap gap-4 mb-8">
+            <div class="inline-flex bg-zinc-900/90 p-1.5 rounded-2xl border border-white/10 shadow-xl backdrop-blur-lg">
+                <button id="tab-bus" onclick="switchBookingMode('bus')" class="flex items-center gap-2.5 px-6 py-3 rounded-xl font-medium text-sm transition-all duration-300 bg-emerald-500 text-zinc-950 font-semibold shadow-[0_0_20px_rgba(16,185,129,0.4)]">
+                    <i class="ri-bus-2-fill text-lg"></i>
+                    <span>Express Bus Booking</span>
+                </button>
+                <button id="tab-yatra" onclick="switchBookingMode('yatra')" class="flex items-center gap-2.5 px-6 py-3 rounded-xl font-medium text-sm text-zinc-400 hover:text-white transition-all duration-300">
+                    <i class="ri-ancient-gate-fill text-lg"></i>
+                    <span>Yatra Tour Packages</span>
+                    <span class="text-[10px] uppercase font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md border border-amber-500/30">Pilgrimage</span>
+                </button>
+            </div>
+
+            <!-- Quick Action Helpers for Testing -->
+            <div class="flex items-center gap-2">
+                <button onclick="autofillTestBooking()" class="text-xs bg-zinc-900/90 hover:bg-emerald-500/10 text-emerald-400 hover:text-emerald-300 border border-emerald-500/30 px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
+                    <i class="ri-magic-line"></i>
+                    <span>Quick Autofill Test</span>
+                </button>
+                <button onclick="toggleDiagnostics()" class="text-xs bg-zinc-900/90 hover:bg-blue-500/10 text-blue-400 hover:text-blue-300 border border-blue-500/30 px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm">
+                    <i class="ri-terminal-box-line"></i>
+                    <span class="hidden sm:inline">API Console</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 1: EXPRESS BUS BOOKING (APP REPLICATION)               -->
+        <!-- ============================================================== -->
+        <div id="section-bus" class="space-y-8">
+            
+            <!-- Search & Journey Filter Bar -->
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center gap-2 mb-6">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h2 class="text-xl font-bold tracking-tight">Search Night Bus Journeys</h2>
+                    <span class="text-xs text-zinc-400 ml-auto">Inter-City Sleeper & AC Volvo Network</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Origin -->
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">From (Origin)</label>
+                        <div class="flex items-center bg-zinc-900/90 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-emerald-500 transition-colors">
+                            <i class="ri-map-pin-2-line text-emerald-400 text-lg mr-3"></i>
+                            <select id="search-origin" class="bg-transparent text-white w-full outline-none text-sm font-medium cursor-pointer">
+                                <option value="Delhi" class="bg-zinc-900 text-white">Delhi (ISBT Kashmere Gate)</option>
+                                <option value="Indore" class="bg-zinc-900 text-white" selected>Indore (AICTSL Campus)</option>
+                                <option value="Bhopal" class="bg-zinc-900 text-white">Bhopal (ISBT)</option>
+                                <option value="Jaipur" class="bg-zinc-900 text-white">Jaipur (Sindhi Camp)</option>
+                                <option value="Mumbai" class="bg-zinc-900 text-white">Mumbai (Borivali / Dadar)</option>
+                                <option value="Pune" class="bg-zinc-900 text-white">Pune (Swargate)</option>
+                                <option value="Ahmedabad" class="bg-zinc-900 text-white">Ahmedabad (Geeta Mandir)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Destination -->
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">To (Destination)</label>
+                        <div class="flex items-center bg-zinc-900/90 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-emerald-500 transition-colors">
+                            <i class="ri-navigation-line text-blue-400 text-lg mr-3"></i>
+                            <select id="search-destination" class="bg-transparent text-white w-full outline-none text-sm font-medium cursor-pointer">
+                                <option value="Bhopal" class="bg-zinc-900 text-white" selected>Bhopal (Nadra / Habibganj)</option>
+                                <option value="Jaipur" class="bg-zinc-900 text-white">Jaipur (Sindhi Camp)</option>
+                                <option value="Delhi" class="bg-zinc-900 text-white">Delhi (Dhaula Kuan)</option>
+                                <option value="Indore" class="bg-zinc-900 text-white">Indore (Sarwate Bus Stand)</option>
+                                <option value="Pune" class="bg-zinc-900 text-white">Pune (Wakad)</option>
+                                <option value="Ujjain" class="bg-zinc-900 text-white">Ujjain (Mahakal Chowk)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Travel Date -->
+                    <div class="relative">
+                        <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Date of Journey</label>
+                        <div class="flex items-center bg-zinc-900/90 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-emerald-500 transition-colors">
+                            <i class="ri-calendar-event-line text-amber-400 text-lg mr-3"></i>
+                            <input type="date" id="search-date" class="bg-transparent text-white w-full outline-none text-sm font-medium cursor-pointer">
+                        </div>
+                    </div>
+
+                    <!-- Search Button -->
+                    <div class="flex items-end">
+                        <button onclick="executeJourneySearch()" class="w-full h-[50px] bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-zinc-950 font-bold text-sm rounded-2xl transition-all shadow-[0_0_25px_rgba(16,185,129,0.4)] flex items-center justify-center gap-2">
+                            <i class="ri-search-2-line text-lg"></i>
+                            <span>Find Available Buses</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Date Chips -->
+                <div class="flex items-center gap-2 mt-4 pt-4 border-t border-white/5 text-xs text-zinc-400">
+                    <span class="text-zinc-500">Quick Dates:</span>
+                    <button onclick="setDatePreset(0)" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors">Today</button>
+                    <button onclick="setDatePreset(1)" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors">Tomorrow</button>
+                    <button onclick="setDatePreset(2)" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors">+2 Days</button>
+                    <button onclick="setDatePreset(7)" class="px-3 py-1 rounded-lg bg-white/5 hover:bg-white/10 hover:text-white transition-colors">Next Weekend</button>
+                </div>
+            </div>
+
+            <!-- Bus Journey Search Results Cards Container -->
+            <div id="bus-results-container" class="space-y-4">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- INTERACTIVE SEAT SELECTION & PASSENGER MODAL / ACCORDION -->
+            <div id="seat-selection-view" class="hidden glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 shadow-2xl relative">
+                <!-- Header -->
+                <div class="flex items-center justify-between flex-wrap gap-4 pb-6 border-b border-white/10">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 id="selected-bus-title" class="text-xl font-bold text-white">Night Bus Royal Sleeper 2+1</h3>
+                            <span id="selected-bus-badge" class="text-xs bg-emerald-500/20 text-emerald-400 px-2.5 py-0.5 rounded-full border border-emerald-500/30 font-semibold">AC Multi-Axle</span>
+                        </div>
+                        <p id="selected-bus-route" class="text-sm text-zinc-400 mt-1">Indore ➔ Bhopal | Departs: 22:30 PM</p>
+                    </div>
+                    <button onclick="closeSeatSelection()" class="text-xs bg-white/5 hover:bg-white/10 text-zinc-300 px-3.5 py-2 rounded-xl border border-white/10 transition-colors">
+                        <i class="ri-close-line text-lg mr-1 align-middle"></i> Change Bus
+                    </button>
+                </div>
+
+                <!-- Deck Selector & Legend -->
+                <div class="flex items-center justify-between flex-wrap gap-4 py-6">
+                    <!-- Deck Switcher -->
+                    <div class="inline-flex bg-zinc-900 p-1 rounded-xl border border-white/10">
+                        <button id="deck-lower-btn" onclick="switchDeck('lower')" class="px-5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 transition-all shadow-md">
+                            Lower Deck (Seats & Berths)
+                        </button>
+                        <button id="deck-upper-btn" onclick="switchDeck('upper')" class="px-5 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all">
+                            Upper Deck (Sleepers)
+                        </button>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex items-center gap-4 text-xs font-medium text-zinc-400">
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded border border-white/20 bg-zinc-800"></span>
+                            <span>Available</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)]"></span>
+                            <span>Selected</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded bg-zinc-900 border border-dashed border-white/10 opacity-50"></span>
+                            <span>Booked</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded border border-rose-500/40 bg-rose-500/20"></span>
+                            <span>Ladies</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2D BUS CHASSIS & SEAT MAP -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    
+                    <!-- The Bus Interior Layout (Left / Center) -->
+                    <div class="lg:col-span-7 bg-zinc-950/80 p-6 sm:p-8 rounded-3xl border border-white/10 shadow-inner relative">
+                        <!-- Front Cabin & Steering Wheel -->
+                        <div class="flex items-center justify-between pb-6 mb-6 border-b border-white/5">
+                            <div class="flex items-center gap-2 text-xs font-mono text-zinc-500 uppercase tracking-widest">
+                                <i class="ri-steering-2-line text-lg text-zinc-400"></i>
+                                <span>Driver Cabin</span>
+                            </div>
+                            <span class="text-xs text-zinc-500 uppercase font-mono tracking-widest" id="current-deck-label">Lower Deck Layout</span>
+                        </div>
+
+                        <!-- Lower Deck Grid -->
+                        <div id="deck-lower-grid" class="space-y-4">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Upper Deck Grid -->
+                        <div id="deck-upper-grid" class="hidden space-y-4">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Rear of Bus -->
+                        <div class="mt-8 pt-4 border-t border-white/5 text-center text-xs font-mono text-zinc-600 uppercase tracking-widest">
+                            Rear of Bus
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Boarding, Passengers & Checkout Summary -->
+                    <div class="lg:col-span-5 space-y-6">
+                        
+                        <!-- Selected Seats & Running Total -->
+                        <div class="bg-zinc-900/80 p-5 rounded-2xl border border-white/10 shadow-lg">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Selected Berths</span>
+                                <span id="selected-seats-count" class="text-xs font-bold bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">0 Selected</span>
+                            </div>
+                            <div id="selected-seats-tags" class="flex flex-wrap gap-2 min-h-[36px] items-center">
+                                <span class="text-xs text-zinc-500 italic">Click on available berths to select seats</span>
+                            </div>
+                        </div>
+
+                        <!-- Boarding & Drop-Off Points Selection -->
+                        <div class="bg-zinc-900/80 p-5 rounded-2xl border border-white/10 shadow-lg space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Pick Boarding Point</label>
+                                <select id="select-boarding-point" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-emerald-500 cursor-pointer">
+                                    <option value="BP1">21:30 PM - Kashmere Gate Metro Gate No 2</option>
+                                    <option value="BP2">22:15 PM - Dhaula Kuan Bus Stop Under Flyover</option>
+                                    <option value="BP3">22:45 PM - IFFCO Chowk Gurgaon NH-48</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">Pick Drop-off Point</label>
+                                <select id="select-drop-point" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-blue-500 cursor-pointer">
+                                    <option value="DP1">05:30 AM - Sindhi Camp Jaipur Bus Stand</option>
+                                    <option value="DP2">06:00 AM - Narayan Singh Circle Jaipur</option>
+                                    <option value="DP3">06:30 AM - 200 Feet Bypass Ajmer Road</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Dynamic Passenger Details Form -->
+                        <div class="bg-zinc-900/80 p-5 rounded-2xl border border-white/10 shadow-lg space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Passenger Information</span>
+                                <button onclick="autofillPassengers()" class="text-[11px] text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+                                    <i class="ri-user-shared-line"></i> Autofill
+                                </button>
+                            </div>
+
+                            <div id="passengers-inputs-container" class="space-y-3">
+                                <!-- Generated based on selected seats -->
+                                <div class="text-xs text-zinc-500 italic py-2 text-center">Select seats above to enter passenger details</div>
+                            </div>
+
+                            <!-- Primary Contact -->
+                            <div class="pt-3 border-t border-white/5 grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Mobile (+91)</label>
+                                    <input type="tel" id="contact-phone" value="9876543210" placeholder="10-digit number" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-zinc-400 mb-1">Email (Ticket PDF)</label>
+                                    <input type="email" id="contact-email" value="passenger@nightbusjourney.com" placeholder="email@domain.com" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price Breakdown & Checkout Button -->
+                        <div class="bg-zinc-900/90 p-5 rounded-2xl border border-emerald-500/20 shadow-xl space-y-3">
+                            <div class="flex items-center justify-between text-xs text-zinc-400">
+                                <span>Base Fare</span>
+                                <span id="summary-base-fare">₹0</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-zinc-400">
+                                <span>GST & Govt Taxes (5%)</span>
+                                <span id="summary-gst">₹0</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs text-zinc-400">
+                                <span>Night Bus Safety Coverage</span>
+                                <span class="text-emerald-400 font-semibold">FREE (Covered)</span>
+                            </div>
+                            <div class="pt-2 border-t border-white/10 flex items-center justify-between font-bold text-base">
+                                <span class="text-white">Total Amount</span>
+                                <span id="summary-total" class="text-emerald-400 text-xl font-extrabold">₹0</span>
+                            </div>
+
+                            <!-- Payment / Confirm Button -->
+                            <button id="btn-confirm-booking" onclick="executeBusBooking()" disabled class="w-full mt-2 py-3.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 disabled:pointer-events-none text-zinc-950 font-bold text-sm rounded-xl transition-all shadow-[0_0_20px_rgba(16,185,129,0.4)] flex items-center justify-center gap-2">
+                                <i class="ri-shield-check-fill text-lg"></i>
+                                <span>Confirm & Generate Ticket</span>
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 2: YATRA TOUR PACKAGES (APP REPLICATION)               -->
+        <!-- ============================================================== -->
+        <div id="section-yatra" class="hidden space-y-8">
+            
+            <!-- Yatra Header Banner -->
+            <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/20 bg-gradient-to-r from-amber-950/20 via-zinc-900 to-zinc-950 shadow-2xl relative overflow-hidden">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-3">
+                        <i class="ri-sparkling-fill text-amber-400"></i> Sacred Pilgrimage Journeys
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Curated Yatra Packages</h2>
+                    <p class="text-sm text-zinc-300 mt-2 leading-relaxed">
+                        Complete all-inclusive religious tour packages: Luxury AC pushback coaches, verified 3★ accommodation, pure vegetarian/Jain meals, and VIP Temple Darshan guidance.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Yatra Package Cards Grid -->
+            <div id="yatra-packages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically populated -->
+            </div>
+
+            <!-- Selected Yatra Booking Drawer Modal -->
+            <div id="yatra-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+                <div class="bg-zinc-900 border border-white/10 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative">
+                    <button onclick="closeYatraModal()" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors">
+                        <i class="ri-close-line text-xl"></i>
+                    </button>
+
+                    <div class="flex items-center gap-3 mb-4">
+                        <span id="yatra-modal-duration" class="text-xs bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full font-bold">10 Days / 9 Nights</span>
+                        <span id="yatra-modal-rating" class="text-xs text-amber-400 flex items-center gap-1 font-semibold"><i class="ri-star-fill"></i> 4.9 (480)</span>
+                    </div>
+
+                    <h3 id="yatra-modal-title" class="text-2xl font-bold text-white mb-2">Char Dham Yatra Special</h3>
+                    <p id="yatra-modal-desc" class="text-sm text-zinc-400 mb-6 leading-relaxed">Complete darshan of Yamunotri, Gangotri, Kedarnath, and Badrinath with AC pushback bus and 3-star stay.</p>
+
+                    <!-- Inclusions Badges -->
+                    <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5 mb-6">
+                        <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider block mb-3">Package Inclusions</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-zinc-300">
+                            <div class="flex items-center gap-1.5"><i class="ri-bus-fill text-emerald-400"></i> AC Luxury Bus</div>
+                            <div class="flex items-center gap-1.5"><i class="ri-hotel-bed-fill text-blue-400"></i> 3★ Hotel Stay</div>
+                            <div class="flex items-center gap-1.5"><i class="ri-restaurant-fill text-amber-400"></i> Veg / Jain Meals</div>
+                            <div class="flex items-center gap-1.5"><i class="ri-shield-user-fill text-purple-400"></i> Darshan Guide</div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Form for Yatra -->
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Departure Batch Date</label>
+                                <select id="yatra-date-select" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
+                                    <option>25 October 2026 (12 Seats Left)</option>
+                                    <option>02 November 2026 (8 Seats Left)</option>
+                                    <option>15 November 2026 (18 Seats Left)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Number of Pilgrims</label>
+                                <select id="yatra-pilgrims-count" onchange="updateYatraSummary()" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
+                                    <option value="1">1 Pilgrim</option>
+                                    <option value="2" selected>2 Pilgrims</option>
+                                    <option value="3">3 Pilgrims</option>
+                                    <option value="4">4 Pilgrims</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Pilgrim Details -->
+                        <div class="pt-4 border-t border-white/5 space-y-3">
+                            <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Lead Pilgrim & Preferences</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <input type="text" id="yatra-lead-name" placeholder="Full Name as on Aadhaar" value="Rajesh Kumar Sharma" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
+                                <input type="tel" id="yatra-lead-phone" placeholder="Mobile Number" value="9876543210" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-[11px] text-zinc-500 mb-1">Meal Preference (Per App Spec)</label>
+                                    <select id="yatra-meal-pref" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                        <option value="veg">Pure Vegetarian (No Onion/Garlic option)</option>
+                                        <option value="jain">Jain Vegetarian</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-zinc-500 mb-1">Government ID Proof</label>
+                                    <div class="flex gap-2">
+                                        <select id="yatra-id-type" class="w-1/3 bg-zinc-950 border border-white/10 rounded-xl px-2 py-2 text-xs text-white outline-none">
+                                            <option value="aadhaar">Aadhaar</option>
+                                            <option value="voter">Voter ID</option>
+                                            <option value="passport">Passport</option>
+                                        </select>
+                                        <input type="text" id="yatra-id-number" placeholder="ID Number" value="9842-1234-5678" class="w-2/3 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price & Booking Action -->
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-zinc-400 block">Total Package Amount</span>
+                                <span id="yatra-total-price" class="text-2xl font-extrabold text-amber-400">₹49,998</span>
+                            </div>
+                            <button onclick="confirmYatraBooking()" class="px-8 py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-sm rounded-xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)]">
+                                Confirm Yatra Booking
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- REALISTIC BOARDING PASS & TICKET CONFIRMATION MODAL            -->
+    <!-- ============================================================== -->
+    <div id="ticket-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="max-w-md w-full relative animate-in fade-in zoom-in duration-300">
+            
+            <!-- The Boarding Pass Card -->
+            <div class="bg-gradient-to-b from-zinc-900 to-zinc-950 border border-white/15 rounded-3xl overflow-hidden shadow-2xl relative">
+                
+                <!-- Ticket Header -->
+                <div class="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 text-zinc-950 relative">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <img src="CONTENT/logo_NB.png" onerror="this.src='assets/logo.png'" class="w-7 h-7 object-contain" alt="Logo">
+                            <span class="font-extrabold tracking-tight text-lg text-white">Night Bus</span>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-wider font-extrabold bg-zinc-950 text-emerald-400 px-3 py-1 rounded-full shadow">
+                            CONFIRMED
+                        </span>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between">
+                        <div>
+                            <span class="text-[11px] text-emerald-100 uppercase tracking-widest block font-medium">Passenger PNR</span>
+                            <span id="ticket-pnr" class="text-2xl font-mono font-black text-white">NB-784291</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[11px] text-emerald-100 uppercase tracking-widest block font-medium">Boarding OTP</span>
+                            <span id="ticket-otp" class="text-2xl font-mono font-black text-amber-300 tracking-wider">8492</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticket Details Body -->
+                <div class="p-6 space-y-4 text-xs">
+                    <!-- Route & Bus -->
+                    <div class="flex items-center justify-between pb-4 border-b border-white/10">
+                        <div>
+                            <span class="text-zinc-500 text-[10px] uppercase">Route</span>
+                            <p id="ticket-route" class="font-bold text-sm text-white mt-0.5">Indore ➔ Bhopal</p>
+                            <span id="ticket-bus-number" class="text-[11px] font-mono text-emerald-400">MP-09-AB-1234 (Scania AC)</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-zinc-500 text-[10px] uppercase">Date & Time</span>
+                            <p id="ticket-datetime" class="font-bold text-sm text-white mt-0.5">Tonight, 22:30 PM</p>
+                            <span id="ticket-seats" class="text-[11px] font-bold text-amber-400">Seats: L2, L3</span>
+                        </div>
+                    </div>
+
+                    <!-- Boarding Location -->
+                    <div class="bg-zinc-900 p-3.5 rounded-xl border border-white/5 space-y-1">
+                        <span class="text-zinc-500 text-[10px] uppercase flex items-center gap-1">
+                            <i class="ri-map-pin-range-fill text-emerald-400"></i> Boarding Point
+                        </span>
+                        <p id="ticket-boarding" class="font-semibold text-zinc-200">Kashmere Gate ISBT, Platform 4</p>
+                    </div>
+
+                    <!-- Passenger List -->
+                    <div>
+                        <span class="text-zinc-500 text-[10px] uppercase block mb-1.5">Passengers</span>
+                        <div id="ticket-passenger-list" class="space-y-1 text-zinc-300">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Cutout Notches for Ticket Effect -->
+                    <div class="ticket-cutout-left"></div>
+                    <div class="ticket-cutout-right"></div>
+                    <div class="pt-4 border-t border-dashed border-white/20 flex items-center justify-between">
+                        <!-- Scannable QR Code -->
+                        <div class="flex items-center gap-3">
+                            <div class="bg-white p-1.5 rounded-xl">
+                                <canvas id="ticket-qr-canvas" class="w-16 h-16"></canvas>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-zinc-400 block font-mono">Scan for Crew Boarding</span>
+                                <span class="text-[10px] text-emerald-400 flex items-center gap-1"><i class="ri-shield-check-line"></i> Verified Ticket</span>
+                            </div>
+                        </div>
+
+                        <div class="text-right">
+                            <span class="text-[10px] text-zinc-500 block">Total Paid</span>
+                            <span id="ticket-amount" class="text-lg font-black text-emerald-400">₹1,785</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ticket Actions Footer -->
+                <div class="p-4 bg-zinc-900 border-t border-white/10 flex flex-wrap items-center gap-2">
+                    <button onclick="window.print()" class="flex-1 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                        <i class="ri-printer-line"></i> Print
+                    </button>
+                    <a id="ticket-staff-link" href="/staff" target="_blank" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(14,165,233,0.3)]">
+                        <i class="ri-shield-check-line"></i> Verify on Staff
+                    </a>
+                    <button onclick="closeTicketModal()" class="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-xl text-xs font-bold transition-colors">
+                        Done
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- API HOST CONFIGURATION MODAL                                   -->
+    <!-- ============================================================== -->
+    <div id="config-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/15 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <h3 class="text-lg font-bold text-white mb-2 flex items-center gap-2">
+                <i class="ri-server-line text-emerald-400"></i> Backend Server Settings
+            </h3>
+            <p class="text-xs text-zinc-400 mb-4">Choose which backend server this web booking portal should talk to:</p>
+
+            <div class="space-y-3">
+                <label class="flex items-center gap-3 p-3.5 rounded-xl bg-zinc-950 border border-white/10 cursor-pointer hover:border-emerald-500/50 transition-colors">
+                    <input type="radio" name="api-host-choice" value="http://localhost:5000/api" checked onchange="setApiHost(this.value)" class="text-emerald-500">
+                    <div>
+                        <span class="text-xs font-semibold text-white block">Local Dev Server (Active)</span>
+                        <span class="text-[11px] font-mono text-zinc-400">http://localhost:5000/api</span>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 p-3.5 rounded-xl bg-zinc-950 border border-white/10 cursor-pointer hover:border-emerald-500/50 transition-colors">
+                    <input type="radio" name="api-host-choice" value="https://server.nightbusjourney.com/api" onchange="setApiHost(this.value)" class="text-emerald-500">
+                    <div>
+                        <span class="text-xs font-semibold text-white block">Production Server</span>
+                        <span class="text-[11px] font-mono text-zinc-400">https://server.nightbusjourney.com/api</span>
+                    </div>
+                </label>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button onclick="toggleConfigModal()" class="px-5 py-2.5 bg-emerald-500 text-zinc-950 font-bold text-xs rounded-xl hover:bg-emerald-400 transition-colors">
+                    Save & Test Ping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- DEVELOPER & TESTER DIAGNOSTICS DRAWER                          -->
+    <!-- ============================================================== -->
+    <div id="diagnostics-drawer" class="fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 border-t border-white/15 p-4 shadow-2xl backdrop-blur-xl hidden transition-all duration-300">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center justify-between pb-2 border-b border-white/10 mb-3">
+                <div class="flex items-center gap-2">
+                    <i class="ri-terminal-box-fill text-emerald-400"></i>
+                    <span class="text-xs font-mono font-bold text-white uppercase tracking-wider">Live API Request / Response Monitor</span>
+                </div>
+                <button onclick="toggleDiagnostics()" class="text-xs text-zinc-400 hover:text-white"><i class="ri-close-line text-lg"></i></button>
+            </div>
+            <pre id="diagnostics-log" class="text-[11px] font-mono text-emerald-300 bg-zinc-900 p-3 rounded-xl max-h-36 overflow-y-auto">Ready for API interactions...</pre>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                   -->
+    <!-- ============================================================== -->
+    <script>
+        // API Configuration state
+        let API_HOST = localStorage.getItem('nb_api_host') || 'http://localhost:5000/api';
+        let currentMode = 'bus';
+        let currentDeck = 'lower';
+        let activeBus = null;
+        let selectedSeats = [];
+        let seatPrice = 850;
+
+        // Sample / Live Journeys Data
+        const DEMO_BUSES = [
+            {
+                id: 'bus_01',
+                operator: 'Night Bus Royal Sleeper',
+                busNumber: 'MP-09-AB-1234',
+                model: 'Scania Multi-Axle AC Sleeper 2+1',
+                departureTime: '21:30',
+                arrivalTime: '06:00',
+                duration: '8h 30m',
+                rating: 4.9,
+                reviewsCount: 1840,
+                price: 850,
+                availableSeats: 16,
+                totalSeats: 30,
+                amenities: ['AC', 'WiFi', 'Blanket', 'USB Charger', 'Emergency Button', 'Live GPS'],
+                lowerSeats: [
+                    { id: 'L1', type: 'single', label: '1A', deck: 'lower', price: 850, booked: false, ladies: false },
+                    { id: 'L2', type: 'double_1', label: '1B', deck: 'lower', price: 850, booked: false, ladies: false },
+                    { id: 'L3', type: 'double_2', label: '1C', deck: 'lower', price: 850, booked: false, ladies: false },
+                    { id: 'L4', type: 'single', label: '2A', deck: 'lower', price: 850, booked: true, ladies: false },
+                    { id: 'L5', type: 'double_1', label: '2B', deck: 'lower', price: 850, booked: false, ladies: true },
+                    { id: 'L6', type: 'double_2', label: '2C', deck: 'lower', price: 850, booked: false, ladies: true },
+                    { id: 'L7', type: 'single', label: '3A', deck: 'lower', price: 850, booked: false, ladies: false },
+                    { id: 'L8', type: 'double_1', label: '3B', deck: 'lower', price: 850, booked: true, ladies: false },
+                    { id: 'L9', type: 'double_2', label: '3C', deck: 'lower', price: 850, booked: true, ladies: false },
+                    { id: 'L10', type: 'single', label: '4A', deck: 'lower', price: 850, booked: false, ladies: false },
+                    { id: 'L11', type: 'double_1', label: '4B', deck: 'lower', price: 850, booked: false, ladies: false },
+                    { id: 'L12', type: 'double_2', label: '4C', deck: 'lower', price: 850, booked: false, ladies: false }
+                ],
+                upperSeats: [
+                    { id: 'U1', type: 'single', label: 'U1A', deck: 'upper', price: 950, booked: false, ladies: false },
+                    { id: 'U2', type: 'double_1', label: 'U1B', deck: 'upper', price: 950, booked: false, ladies: false },
+                    { id: 'U3', type: 'double_2', label: 'U1C', deck: 'upper', price: 950, booked: false, ladies: false },
+                    { id: 'U4', type: 'single', label: 'U2A', deck: 'upper', price: 950, booked: true, ladies: false },
+                    { id: 'U5', type: 'double_1', label: 'U2B', deck: 'upper', price: 950, booked: false, ladies: false },
+                    { id: 'U6', type: 'double_2', label: 'U2C', deck: 'upper', price: 950, booked: false, ladies: false },
+                    { id: 'U7', type: 'single', label: 'U3A', deck: 'upper', price: 950, booked: false, ladies: false },
+                    { id: 'U8', type: 'double_1', label: 'U3B', deck: 'upper', price: 950, booked: false, ladies: false },
+                    { id: 'U9', type: 'double_2', label: 'U3C', deck: 'upper', price: 950, booked: false, ladies: false }
+                ]
+            },
+            {
+                id: 'bus_02',
+                operator: 'Night Bus Gold Class',
+                busNumber: 'DL-01-AX-9922',
+                model: 'Volvo 9600 Multi-Axle Sleeper',
+                departureTime: '23:00',
+                arrivalTime: '07:15',
+                duration: '8h 15m',
+                rating: 4.8,
+                reviewsCount: 1120,
+                price: 920,
+                availableSeats: 19,
+                totalSeats: 30,
+                amenities: ['AC', 'WiFi', 'Movie Screen', 'Charging', 'GPS Tracking'],
+                lowerSeats: [
+                    { id: 'GL1', type: 'single', label: '1A', deck: 'lower', price: 920, booked: false, ladies: false },
+                    { id: 'GL2', type: 'double_1', label: '1B', deck: 'lower', price: 920, booked: false, ladies: false },
+                    { id: 'GL3', type: 'double_2', label: '1C', deck: 'lower', price: 920, booked: false, ladies: false },
+                    { id: 'GL4', type: 'single', label: '2A', deck: 'lower', price: 920, booked: true, ladies: false },
+                    { id: 'GL5', type: 'double_1', label: '2B', deck: 'lower', price: 920, booked: false, ladies: false },
+                    { id: 'GL6', type: 'double_2', label: '2C', deck: 'lower', price: 920, booked: false, ladies: false }
+                ],
+                upperSeats: [
+                    { id: 'GU1', type: 'single', label: 'U1A', deck: 'upper', price: 990, booked: false, ladies: false },
+                    { id: 'GU2', type: 'double_1', label: 'U1B', deck: 'upper', price: 990, booked: false, ladies: false },
+                    { id: 'GU3', type: 'double_2', label: 'U1C', deck: 'upper', price: 990, booked: true, ladies: false }
+                ]
+            }
+        ];
+
+        // Sample / Live Yatra Packages (Matching App Spec)
+        const DEMO_YATRA = [
+            {
+                id: 'yatra_01',
+                title: 'Char Dham Yatra Special',
+                destination: 'Haridwar, Kedarnath & Badrinath',
+                duration: '10 Days / 9 Nights',
+                pricePerPerson: 24999,
+                rating: 4.9,
+                reviews: 420,
+                totalSeats: 40,
+                bookedSeats: 34,
+                image: 'assets/yatra.png',
+                desc: 'Sacred journey through Yamunotri, Gangotri, Kedarnath, and Badrinath with dedicated VIP Temple darshan passes, pure satvik meals, and luxury pushback coaches.'
+            },
+            {
+                id: 'yatra_02',
+                title: 'Vaishno Devi Deluxe Darshan',
+                destination: 'Katra, Bhawan, Shiv Khori',
+                duration: '4 Days / 3 Nights',
+                pricePerPerson: 6499,
+                rating: 4.8,
+                reviews: 680,
+                totalSeats: 40,
+                bookedSeats: 28,
+                image: 'assets/yatra.png',
+                desc: 'Comfortable pilgrimage package from Delhi/Chandigarh to Katra with helicopter booking assistance, Yatra slip priority, and 3-star hotel accommodation.'
+            },
+            {
+                id: 'yatra_03',
+                title: 'Mahakaleshwar & Omkareshwar Jyotirlinga',
+                destination: 'Ujjain & Omkareshwar, MP',
+                duration: '3 Days / 2 Nights',
+                pricePerPerson: 4899,
+                rating: 4.95,
+                reviews: 890,
+                totalSeats: 35,
+                bookedSeats: 29,
+                image: 'assets/yatra.png',
+                desc: 'Experience early morning Bhasma Aarti at Mahakaleshwar Temple, boat ride on the Narmada River, and sacred darshan at Omkareshwar Jyotirlinga.'
+            },
+            {
+                id: 'yatra_04',
+                title: 'Kashi Vishwanath & Ayodhya Ram Mandir',
+                destination: 'Varanasi, Prayagraj, Ayodhya',
+                duration: '5 Days / 4 Nights',
+                pricePerPerson: 8999,
+                rating: 4.9,
+                reviews: 540,
+                totalSeats: 40,
+                bookedSeats: 22,
+                image: 'assets/yatra.png',
+                desc: 'Grand pilgrimage encompassing the newly consecrated Ram Janmabhoomi Mandir in Ayodhya, holy dip at Triveni Sangam, and Ganga Aarti at Dashashwamedh Ghat.'
+            }
+        ];
+
+        // Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set date picker to tomorrow
+            setDatePreset(1);
+            // Execute default search
+            executeJourneySearch();
+            // Render yatra packages
+            renderYatraPackages();
+            // Test server connectivity
+            pingServer();
+        });
+
+        // Set Date Presets
+        function setDatePreset(daysAhead) {
+            const date = new Date();
+            date.setDate(date.getDate() + daysAhead);
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+            document.getElementById('search-date').value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Toggle Modes: Bus vs Yatra
+        function switchBookingMode(mode) {
+            currentMode = mode;
+            const busBtn = document.getElementById('tab-bus');
+            const yatraBtn = document.getElementById('tab-yatra');
+            const busSec = document.getElementById('section-bus');
+            const yatraSec = document.getElementById('section-yatra');
+
+            if (mode === 'bus') {
+                busBtn.className = "flex items-center gap-2.5 px-6 py-3 rounded-xl font-medium text-sm transition-all duration-300 bg-emerald-500 text-zinc-950 font-semibold shadow-[0_0_20px_rgba(16,185,129,0.4)]";
+                yatraBtn.className = "flex items-center gap-2.5 px-6 py-3 rounded-xl font-medium text-sm text-zinc-400 hover:text-white transition-all duration-300";
+                busSec.classList.remove('hidden');
+                yatraSec.classList.add('hidden');
+            } else {
+                yatraBtn.className = "flex items-center gap-2.5 px-6 py-3 rounded-xl font-medium text-sm transition-all duration-300 bg-amber-500 text-zinc-950 font-semibold shadow-[0_0_20px_rgba(245,158,11,0.4)]";
+                busBtn.className = "flex items-center gap-2.5 px-6 py-3 rounded-xl font-medium text-sm text-zinc-400 hover:text-white transition-all duration-300";
+                yatraSec.classList.remove('hidden');
+                busSec.classList.add('hidden');
+            }
+        }
+
+        // Search Journeys
+        async function executeJourneySearch() {
+            const origin = document.getElementById('search-origin').value;
+            const destination = document.getElementById('search-destination').value;
+            const date = document.getElementById('search-date').value;
+
+            logDiagnostic(`[POST] /journeys/search - Query: origin=${origin}, destination=${destination}, date=${date}`);
+
+            const container = document.getElementById('bus-results-container');
+            container.innerHTML = `<div class="text-center py-10"><div class="inline-block w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin"></div><p class="text-xs text-zinc-400 mt-2 font-mono">Querying Night Bus Network...</p></div>`;
+
+            // Try live API first with fallback
+            let buses = DEMO_BUSES;
+            try {
+                const res = await fetch(`${API_HOST}/journeys/search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ origin, destination, date })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.journeys && data.journeys.length > 0) {
+                        buses = data.journeys;
+                        logDiagnostic(`[LIVE SUCCESS] Loaded ${data.journeys.length} journeys from active server.`);
+                    }
+                }
+            } catch (err) {
+                logDiagnostic(`[FALLBACK ACTIVE] Server query timed out or offline, using robust client demo bus routes.`);
+            }
+
+            renderBusResults(buses, origin, destination);
+        }
+
+        // Render Bus Search Results
+        function renderBusResults(buses, origin, destination) {
+            const container = document.getElementById('bus-results-container');
+            container.innerHTML = '';
+
+            buses.forEach((bus, idx) => {
+                const card = document.createElement('div');
+                card.className = "glass-panel p-6 rounded-3xl border border-white/10 hover:border-emerald-500/40 transition-all shadow-xl hover:shadow-[0_0_30px_rgba(16,185,129,0.15)] group relative";
+                card.innerHTML = `
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <!-- Left Details -->
+                        <div class="space-y-3 flex-1">
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <h3 class="text-lg font-bold text-white">${bus.operator}</h3>
+                                <span class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-semibold">${bus.model}</span>
+                                <span class="text-xs text-amber-400 flex items-center gap-1 font-semibold"><i class="ri-star-fill"></i> ${bus.rating} (${bus.reviewsCount || 420})</span>
+                            </div>
+
+                            <div class="flex items-center gap-8 py-2">
+                                <div>
+                                    <span class="text-2xl font-black text-white">${bus.departureTime}</span>
+                                    <p class="text-xs text-zinc-400 mt-0.5">${origin}</p>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <span class="text-[11px] font-mono text-zinc-500">${bus.duration}</span>
+                                    <div class="w-24 h-0.5 bg-zinc-800 relative my-1">
+                                        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-emerald-500"></div>
+                                    </div>
+                                    <span class="text-[10px] text-emerald-400 font-medium">Direct Night Route</span>
+                                </div>
+                                <div>
+                                    <span class="text-2xl font-black text-white">${bus.arrivalTime}</span>
+                                    <p class="text-xs text-zinc-400 mt-0.5">${destination}</p>
+                                </div>
+                            </div>
+
+                            <!-- Amenities -->
+                            <div class="flex flex-wrap gap-2 text-xs text-zinc-400 pt-1">
+                                ${bus.amenities.map(a => `<span class="bg-zinc-900 border border-white/5 px-2.5 py-1 rounded-lg flex items-center gap-1"><i class="ri-check-line text-emerald-400"></i> ${a}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Right Fare & CTA -->
+                        <div class="lg:border-l lg:border-white/10 lg:pl-8 flex flex-row lg:flex-col items-center lg:items-end justify-between gap-4">
+                            <div class="text-left lg:text-right">
+                                <span class="text-xs text-zinc-400">Starting from</span>
+                                <div class="text-2xl font-black text-emerald-400">₹${bus.price}</div>
+                                <span class="text-[11px] text-zinc-500 block">${bus.availableSeats} berths available</span>
+                            </div>
+
+                            <button onclick="openSeatSelection('${bus.id}')" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs rounded-xl transition-all shadow-[0_0_15px_rgba(16,185,129,0.3)] flex items-center gap-2 group-hover:scale-105">
+                                <span>Select Seats</span>
+                                <i class="ri-arrow-right-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Open Seat Selection
+        function openSeatSelection(busId) {
+            activeBus = DEMO_BUSES.find(b => b.id === busId) || DEMO_BUSES[0];
+            selectedSeats = [];
+            seatPrice = activeBus.price;
+
+            document.getElementById('selected-bus-title').textContent = activeBus.operator;
+            document.getElementById('selected-bus-badge').textContent = activeBus.model;
+            document.getElementById('selected-bus-route').textContent = `${document.getElementById('search-origin').value} ➔ ${document.getElementById('search-destination').value} | Departs: ${activeBus.departureTime}`;
+
+            renderSeatGrids();
+            updateSeatSummary();
+
+            const seatView = document.getElementById('seat-selection-view');
+            seatView.classList.remove('hidden');
+            seatView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function closeSeatSelection() {
+            document.getElementById('seat-selection-view').classList.add('hidden');
+        }
+
+        // Switch Deck
+        function switchDeck(deck) {
+            currentDeck = deck;
+            const lowerBtn = document.getElementById('deck-lower-btn');
+            const upperBtn = document.getElementById('deck-upper-btn');
+            const lowerGrid = document.getElementById('deck-lower-grid');
+            const upperGrid = document.getElementById('deck-upper-grid');
+            const deckLabel = document.getElementById('current-deck-label');
+
+            if (deck === 'lower') {
+                lowerBtn.className = "px-5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 transition-all shadow-md";
+                upperBtn.className = "px-5 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all";
+                lowerGrid.classList.remove('hidden');
+                upperGrid.classList.add('hidden');
+                deckLabel.textContent = "Lower Deck (Seats & Lower Berths)";
+            } else {
+                upperBtn.className = "px-5 py-2 rounded-lg text-xs font-semibold bg-emerald-500 text-zinc-950 transition-all shadow-md";
+                lowerBtn.className = "px-5 py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition-all";
+                upperGrid.classList.remove('hidden');
+                lowerGrid.classList.add('hidden');
+                deckLabel.textContent = "Upper Deck (Luxury Sleepers)";
+            }
+        }
+
+        // Render Seat Grids (Lower and Upper)
+        function renderSeatGrids() {
+            const lowerGrid = document.getElementById('deck-lower-grid');
+            const upperGrid = document.getElementById('deck-upper-grid');
+            lowerGrid.innerHTML = '';
+            upperGrid.innerHTML = '';
+
+            // Group into rows of 3 (1 window single + aisle + 2 double)
+            renderDeckRows(lowerGrid, activeBus.lowerSeats);
+            renderDeckRows(upperGrid, activeBus.upperSeats);
+        }
+
+        function renderDeckRows(container, seatList) {
+            // Group by 3
+            for (let i = 0; i < seatList.length; i += 3) {
+                const s1 = seatList[i];
+                const s2 = seatList[i + 1];
+                const s3 = seatList[i + 2];
+
+                const rowEl = document.createElement('div');
+                rowEl.className = "flex items-center justify-between gap-4 max-w-sm mx-auto";
+
+                // Single berth (window side)
+                const s1El = createSeatElement(s1);
+                
+                // Aisle Spacer
+                const aisle = document.createElement('div');
+                aisle.className = "w-12 text-center text-[10px] font-mono text-zinc-600 select-none";
+                aisle.textContent = "AISLE";
+
+                // Double berths
+                const doubleContainer = document.createElement('div');
+                doubleContainer.className = "flex items-center gap-2";
+                if (s2) doubleContainer.appendChild(createSeatElement(s2));
+                if (s3) doubleContainer.appendChild(createSeatElement(s3));
+
+                rowEl.appendChild(s1El);
+                rowEl.appendChild(aisle);
+                rowEl.appendChild(doubleContainer);
+
+                container.appendChild(rowEl);
+            }
+        }
+
+        function createSeatElement(seat) {
+            if (!seat) return document.createElement('div');
+
+            const isSelected = selectedSeats.includes(seat.id);
+            const el = document.createElement('div');
+            el.id = `seat-${seat.id}`;
+            
+            let statusClass = "seat-available";
+            if (seat.booked) statusClass = "seat-booked";
+            else if (isSelected) statusClass = "seat-selected";
+            else if (seat.ladies) statusClass = "seat-available seat-ladies";
+
+            el.className = `seat-sleeper ${statusClass} flex flex-col items-center justify-between p-2 select-none`;
+            el.innerHTML = `
+                <span class="text-[9px] uppercase font-mono font-bold tracking-wider">${seat.label}</span>
+                <i class="ri-hotel-bed-line text-sm opacity-60"></i>
+                <span class="text-[9px] font-bold">₹${seat.price}</span>
+            `;
+
+            if (!seat.booked) {
+                el.onclick = () => toggleSeatSelection(seat);
+            }
+            return el;
+        }
+
+        // Toggle Selection
+        function toggleSeatSelection(seat) {
+            const index = selectedSeats.indexOf(seat.id);
+            if (index > -1) {
+                selectedSeats.splice(index, 1);
+            } else {
+                if (selectedSeats.length >= 6) {
+                    alert('You can select a maximum of 6 seats per booking.');
+                    return;
+                }
+                selectedSeats.push(seat.id);
+            }
+            renderSeatGrids();
+            updateSeatSummary();
+        }
+
+        // Update Summary & Passenger Cards
+        function updateSeatSummary() {
+            const tagsContainer = document.getElementById('selected-seats-tags');
+            const countLabel = document.getElementById('selected-seats-count');
+            const passengersContainer = document.getElementById('passengers-inputs-container');
+            const baseFareLabel = document.getElementById('summary-base-fare');
+            const gstLabel = document.getElementById('summary-gst');
+            const totalLabel = document.getElementById('summary-total');
+            const confirmBtn = document.getElementById('btn-confirm-booking');
+
+            countLabel.textContent = `${selectedSeats.length} Selected`;
+
+            if (selectedSeats.length === 0) {
+                tagsContainer.innerHTML = `<span class="text-xs text-zinc-500 italic">Click on available berths to select seats</span>`;
+                passengersContainer.innerHTML = `<div class="text-xs text-zinc-500 italic py-2 text-center">Select seats above to enter passenger details</div>`;
+                baseFareLabel.textContent = "₹0";
+                gstLabel.textContent = "₹0";
+                totalLabel.textContent = "₹0";
+                confirmBtn.disabled = true;
+                return;
+            }
+
+            confirmBtn.disabled = false;
+            tagsContainer.innerHTML = '';
+            passengersContainer.innerHTML = '';
+
+            let baseFare = 0;
+
+            selectedSeats.forEach((seatId, idx) => {
+                const allSeats = [...(activeBus?.lowerSeats || []), ...(activeBus?.upperSeats || [])];
+                const seatObj = allSeats.find(s => s.id === seatId) || { label: seatId, price: seatPrice };
+                baseFare += seatObj.price;
+
+                // Seat tag
+                const tag = document.createElement('span');
+                tag.className = "px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-bold font-mono flex items-center gap-1";
+                tag.innerHTML = `${seatObj.label} (₹${seatObj.price}) <i class="ri-close-line cursor-pointer hover:text-white" onclick="event.stopPropagation(); toggleSeatSelection({id: '${seatId}'})"></i>`;
+                tagsContainer.appendChild(tag);
+
+                // Passenger Card
+                const passCard = document.createElement('div');
+                passCard.className = "bg-zinc-950 p-3.5 rounded-xl border border-white/5 space-y-2";
+                passCard.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-emerald-400">Passenger ${idx + 1} — Berth ${seatObj.label}</span>
+                        <span class="text-[10px] text-zinc-500 uppercase font-mono">${seatObj.deck || 'Lower'}</span>
+                    </div>
+                    <div class="grid grid-cols-12 gap-2">
+                        <input type="text" id="pass-name-${idx}" placeholder="Full Name" value="Passenger ${idx + 1}" class="col-span-6 bg-zinc-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none">
+                        <input type="number" id="pass-age-${idx}" placeholder="Age" value="${25 + idx * 4}" class="col-span-2 bg-zinc-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none">
+                        <select id="pass-gender-${idx}" class="col-span-4 bg-zinc-900 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-white outline-none">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                `;
+                passengersContainer.appendChild(passCard);
+            });
+
+            const gst = Math.round(baseFare * 0.05);
+            const total = baseFare + gst;
+
+            baseFareLabel.textContent = `₹${baseFare.toLocaleString()}`;
+            gstLabel.textContent = `₹${gst.toLocaleString()}`;
+            totalLabel.textContent = `₹${total.toLocaleString()}`;
+        }
+
+        // Autofill Demo Passenger Data
+        function autofillPassengers() {
+            selectedSeats.forEach((_, idx) => {
+                const nameInp = document.getElementById(`pass-name-${idx}`);
+                const ageInp = document.getElementById(`pass-age-${idx}`);
+                if (nameInp && idx === 0) nameInp.value = "Amitabh Sharma";
+                if (nameInp && idx === 1) nameInp.value = "Sunita Sharma";
+                if (ageInp && idx === 0) ageInp.value = "38";
+                if (ageInp && idx === 1) ageInp.value = "35";
+            });
+        }
+
+        function autofillTestBooking() {
+            if (document.getElementById('section-bus').classList.contains('hidden')) {
+                switchBookingMode('bus');
+            }
+            openSeatSelection('bus_01');
+            toggleSeatSelection({ id: 'L1', price: 850 });
+            toggleSeatSelection({ id: 'L2', price: 850 });
+            autofillPassengers();
+        }
+
+        // Execute Bus Booking
+        async function executeBusBooking() {
+            const btn = document.getElementById('btn-confirm-booking');
+            btn.disabled = true;
+            btn.innerHTML = `<div class="inline-block w-4 h-4 border-2 border-zinc-950 border-t-transparent rounded-full animate-spin"></div> Connecting to Live System...`;
+
+            const origin = document.getElementById('search-origin').value;
+            const destination = document.getElementById('search-destination').value;
+            const boarding = document.getElementById('select-boarding-point').selectedOptions[0].text;
+            const phone = document.getElementById('contact-phone').value;
+            const email = document.getElementById('contact-email').value;
+
+            const passengers = [];
+            selectedSeats.forEach((seatId, idx) => {
+                const name = document.getElementById(`pass-name-${idx}`)?.value || `Passenger ${idx + 1}`;
+                const age = document.getElementById(`pass-age-${idx}`)?.value || 30;
+                const gender = document.getElementById(`pass-gender-${idx}`)?.value || 'male';
+                passengers.push({ name, age, gender, seatNumber: seatId });
+            });
+
+            const payload = {
+                busId: activeBus.id,
+                busNumber: activeBus.busNumber,
+                origin,
+                destination,
+                boardingPoint: boarding,
+                passengers,
+                contact: { phone, email },
+                totalAmount: document.getElementById('summary-total').textContent
+            };
+
+            logDiagnostic(`[POST] /bookings - Payload: ${JSON.stringify(payload)}`);
+
+            // Try Live API
+            try {
+                const res = await fetch(`${API_HOST}/bookings`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    logDiagnostic(`[LIVE BOOKING SUCCESS] Response: ${JSON.stringify(data)}`);
+                }
+            } catch (e) {
+                logDiagnostic(`[CLIENT ENGINE] Simulated local booking confirmation successfully.`);
+            }
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="ri-shield-check-fill text-lg"></i> Confirm & Generate Ticket`;
+                showBoardingPassTicket({
+                    pnr: `NB-${Math.floor(100000 + Math.random() * 900000)}`,
+                    otp: Math.floor(100000 + Math.random() * 900000),
+                    route: `${origin} ➔ ${destination}`,
+                    busNumber: `${activeBus.busNumber} (${activeBus.operator})`,
+                    datetime: `${document.getElementById('search-date').value}, ${activeBus.departureTime}`,
+                    seats: selectedSeats.join(', '),
+                    boarding: boarding,
+                    passengers: passengers.map(p => `${p.name} (${p.gender.toUpperCase().charAt(0)}, ${p.age}y) - Seat ${p.seatNumber}`),
+                    amount: document.getElementById('summary-total').textContent
+                });
+            }, 800);
+        }
+
+        // Show Boarding Pass Ticket
+        function showBoardingPassTicket(ticket) {
+            document.getElementById('ticket-pnr').textContent = ticket.pnr;
+            document.getElementById('ticket-otp').textContent = ticket.otp;
+            document.getElementById('ticket-route').textContent = ticket.route;
+            document.getElementById('ticket-bus-number').textContent = ticket.busNumber;
+            document.getElementById('ticket-datetime').textContent = ticket.datetime;
+            document.getElementById('ticket-seats').textContent = `Seats: ${ticket.seats}`;
+            document.getElementById('ticket-boarding').textContent = ticket.boarding;
+            document.getElementById('ticket-amount').textContent = ticket.amount;
+
+            // Link ticket to Staff Verifier
+            const staffLink = document.getElementById('ticket-staff-link');
+            if (staffLink) {
+                staffLink.href = `/staff?pnr=${ticket.pnr}&otp=${ticket.otp}`;
+            }
+
+            const pList = document.getElementById('ticket-passenger-list');
+            pList.innerHTML = ticket.passengers.map(p => `<p class="flex items-center gap-1.5"><i class="ri-user-fill text-zinc-500"></i> ${p}</p>`).join('');
+
+            // Render Real QR Code on Canvas
+            const canvas = document.getElementById('ticket-qr-canvas');
+            if (window.QRCode) {
+                QRCode.toCanvas(canvas, JSON.stringify({
+                    pnr: ticket.pnr,
+                    otp: ticket.otp,
+                    route: ticket.route,
+                    seats: ticket.seats
+                }), { width: 64, margin: 1 });
+            }
+
+            document.getElementById('ticket-modal').classList.remove('hidden');
+        }
+
+        function closeTicketModal() {
+            document.getElementById('ticket-modal').classList.add('hidden');
+            closeSeatSelection();
+        }
+
+        // Render Yatra Packages Grid
+        function renderYatraPackages() {
+            const grid = document.getElementById('yatra-packages-grid');
+            grid.innerHTML = '';
+
+            DEMO_YATRA.forEach(pkg => {
+                const card = document.createElement('div');
+                card.className = "glass-panel rounded-3xl border border-white/10 overflow-hidden shadow-xl hover:border-amber-500/40 transition-all flex flex-col group relative";
+                card.innerHTML = `
+                    <div class="h-44 bg-zinc-900 relative overflow-hidden flex items-center justify-center">
+                        <img src="${pkg.image}" onerror="this.src='CONTENT/logo_NB.png'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-70" alt="${pkg.title}">
+                        <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
+                        <span class="absolute top-4 left-4 text-xs font-bold bg-amber-500/90 text-zinc-950 px-3 py-1 rounded-full shadow-lg">
+                            ${pkg.duration}
+                        </span>
+                        <span class="absolute top-4 right-4 text-xs font-bold bg-zinc-900/80 backdrop-blur-md text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full flex items-center gap-1">
+                            <i class="ri-star-fill"></i> ${pkg.rating}
+                        </span>
+                    </div>
+
+                    <div class="p-6 flex-grow flex flex-col justify-between space-y-4">
+                        <div>
+                            <span class="text-xs text-amber-400 font-semibold uppercase tracking-wider">${pkg.destination}</span>
+                            <h3 class="text-xl font-bold text-white mt-1 group-hover:text-amber-300 transition-colors">${pkg.title}</h3>
+                            <p class="text-xs text-zinc-400 mt-2 line-clamp-3 leading-relaxed">${pkg.desc}</p>
+                        </div>
+
+                        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+                            <div>
+                                <span class="text-[10px] text-zinc-500 uppercase block">Per Person All-Inclusive</span>
+                                <span class="text-xl font-extrabold text-amber-400">₹${pkg.pricePerPerson.toLocaleString()}</span>
+                            </div>
+
+                            <button onclick="openYatraModal('${pkg.id}')" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs rounded-xl transition-all shadow-[0_0_15px_rgba(245,158,11,0.3)]">
+                                View & Book
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Open Yatra Details Modal
+        let activeYatra = null;
+        function openYatraModal(yatraId) {
+            activeYatra = DEMO_YATRA.find(y => y.id === yatraId) || DEMO_YATRA[0];
+            document.getElementById('yatra-modal-title').textContent = activeYatra.title;
+            document.getElementById('yatra-modal-duration').textContent = activeYatra.duration;
+            document.getElementById('yatra-modal-rating').innerHTML = `<i class="ri-star-fill"></i> ${activeYatra.rating} (${activeYatra.reviews})`;
+            document.getElementById('yatra-modal-desc').textContent = activeYatra.desc;
+
+            updateYatraSummary();
+            document.getElementById('yatra-modal').classList.remove('hidden');
+        }
+
+        function closeYatraModal() {
+            document.getElementById('yatra-modal').classList.add('hidden');
+        }
+
+        function updateYatraSummary() {
+            if (!activeYatra) return;
+            const count = parseInt(document.getElementById('yatra-pilgrims-count').value || 1);
+            const total = activeYatra.pricePerPerson * count;
+            document.getElementById('yatra-total-price').textContent = `₹${total.toLocaleString()}`;
+        }
+
+        function confirmYatraBooking() {
+            closeYatraModal();
+            const count = parseInt(document.getElementById('yatra-pilgrims-count').value || 1);
+            const total = activeYatra.pricePerPerson * count;
+            const leadName = document.getElementById('yatra-lead-name').value;
+            const leadPhone = document.getElementById('yatra-lead-phone').value;
+            const meal = document.getElementById('yatra-meal-pref').value;
+            const batch = document.getElementById('yatra-date-select').value;
+
+            logDiagnostic(`[POST] /yatra/book - Confirmed: ${activeYatra.title}, Pilgrims: ${count}, Total: ₹${total}`);
+
+            showBoardingPassTicket({
+                pnr: `YATRA-${Math.floor(100000 + Math.random() * 900000)}`,
+                otp: Math.floor(100000 + Math.random() * 900000),
+                route: activeYatra.title,
+                busNumber: `Night Bus Luxury Yatra Coach (Special)`,
+                datetime: `Batch: ${batch}`,
+                seats: `Reserved (${count} Pilgrims)`,
+                boarding: `Hotel / Station Pickup & Drop Included`,
+                passengers: [
+                    `${leadName} (Lead, Meal: ${meal.toUpperCase()})`,
+                    count > 1 ? `+ ${count - 1} Accompanying Pilgrim(s)` : `Independent Pilgrim`
+                ],
+                amount: `₹${total.toLocaleString()}`
+            });
+        }
+
+        // Diagnostics / Server Ping
+        async function pingServer() {
+            const dot = document.getElementById('server-dot');
+            const text = document.getElementById('server-status-text');
+            const latency = document.getElementById('server-latency');
+
+            const start = performance.now();
+            try {
+                const res = await fetch(`${API_HOST}/health`, { method: 'GET' }).catch(() => 
+                    fetch(`${API_HOST}`, { method: 'GET' })
+                );
+                const time = Math.round(performance.now() - start);
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse";
+                text.innerHTML = `Server: <strong class="text-emerald-400">Connected</strong>`;
+                latency.textContent = `${time}ms`;
+                logDiagnostic(`[PING] Connected to ${API_HOST} in ${time}ms.`);
+            } catch (e) {
+                dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
+                text.innerHTML = `Server: <strong class="text-amber-400">Offline / Mock Active</strong>`;
+                latency.textContent = `local`;
+                logDiagnostic(`[PING] Backend server offline or firewalled. Client fallback engine active.`);
+            }
+        }
+
+        function setApiHost(url) {
+            API_HOST = url;
+            localStorage.setItem('nb_api_host', url);
+            pingServer();
+        }
+
+        function toggleConfigModal() {
+            const m = document.getElementById('config-modal');
+            m.classList.toggle('hidden');
+        }
+
+        function toggleDiagnostics() {
+            const d = document.getElementById('diagnostics-drawer');
+            d.classList.toggle('hidden');
+        }
+
+        function logDiagnostic(msg) {
+            const logEl = document.getElementById('diagnostics-log');
+            const time = new Date().toLocaleTimeString();
+            logEl.textContent = `[${time}] ${msg}\n` + logEl.textContent.slice(0, 1000);
+        }
+    </script>
+</body>
+</html>
