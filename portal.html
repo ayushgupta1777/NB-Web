@@ -301,13 +301,16 @@
         <!-- Mode Selector -->
         <div class="mode-tabs">
             <button class="mode-tab-btn active split" id="tab-split" onclick="setMode('split')">
-                <i class="ri-split-cells-horizontal"></i> Split View (Side-by-Side)
+                <i class="ri-split-cells-horizontal"></i> Split (Customer + Staff)
             </button>
             <button class="mode-tab-btn" id="tab-customer" onclick="setMode('customer')">
-                <i class="ri-user-star-line"></i> Customer Flow (/yatra)
+                <i class="ri-user-star-line"></i> Customer Flow
             </button>
             <button class="mode-tab-btn" id="tab-staff" onclick="setMode('staff')">
-                <i class="ri-shield-check-line"></i> Staff Verifier (/staff)
+                <i class="ri-shield-check-line"></i> Staff Verifier
+            </button>
+            <button class="mode-tab-btn" id="tab-owner" onclick="setMode('owner')">
+                <i class="ri-building-4-line"></i> Bus Owner Portal
             </button>
         </div>
 
@@ -362,12 +365,28 @@
             </div>
         </section>
 
+        <!-- Right Pane 2: Bus Fleet Owner Portal -->
+        <section class="frame-pane" id="pane-owner" style="display:none;">
+            <div class="pane-header">
+                <div class="pane-title" style="color:var(--amber-primary);">
+                    <i class="ri-building-4-fill"></i>
+                    <span>Bus Fleet Owner: MongoDB Fleet, Seat Layouts & Passenger Manifest</span>
+                </div>
+                <div class="pane-actions">
+                    <a href="/owner" target="_blank">Full Tab <i class="ri-arrow-right-up-line"></i></a>
+                </div>
+            </div>
+            <div class="iframe-container">
+                <iframe src="/owner" class="app-iframe" id="iframe-owner"></iframe>
+            </div>
+        </section>
+
     </main>
 
     <!-- Tester Instructions Toast -->
     <div class="tester-hint">
         <i class="ri-lightbulb-flash-line" style="color:var(--amber-primary);"></i>
-        <span><strong>Pro-Tip:</strong> Book a seat on the left customer screen &bull; Enter generated OTP on right staff screen to board instantly!</span>
+        <span><strong>Pro-Tip:</strong> Book a seat on the Customer screen &bull; Verify boarding on Staff screen &bull; View fleet and manifest on Bus Owner screen!</span>
     </div>
 
     <script>
@@ -378,6 +397,7 @@
             currentMode = mode;
             const paneCustomer = document.getElementById('pane-customer');
             const paneStaff = document.getElementById('pane-staff');
+            const paneOwner = document.getElementById('pane-owner');
             const divider = document.getElementById('divider');
 
             document.querySelectorAll('.mode-tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -385,18 +405,27 @@
             if (mode === 'split') {
                 paneCustomer.style.display = 'flex';
                 paneStaff.style.display = 'flex';
+                paneOwner.style.display = 'none';
                 divider.style.display = 'block';
                 document.getElementById('tab-split').classList.add('active');
             } else if (mode === 'customer') {
                 paneCustomer.style.display = 'flex';
                 paneStaff.style.display = 'none';
+                paneOwner.style.display = 'none';
                 divider.style.display = 'none';
                 document.getElementById('tab-customer').classList.add('active');
             } else if (mode === 'staff') {
                 paneCustomer.style.display = 'none';
                 paneStaff.style.display = 'flex';
+                paneOwner.style.display = 'none';
                 divider.style.display = 'none';
                 document.getElementById('tab-staff').classList.add('active');
+            } else if (mode === 'owner') {
+                paneCustomer.style.display = 'none';
+                paneStaff.style.display = 'none';
+                paneOwner.style.display = 'flex';
+                divider.style.display = 'none';
+                document.getElementById('tab-owner').classList.add('active');
             }
         }
 

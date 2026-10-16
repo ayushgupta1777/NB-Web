@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Night Bus Owner Portal | Fleet & Route Management</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-base: #06090e;
+            --bg-card: rgba(18, 24, 38, 0.9);
+            --bg-card-hover: rgba(25, 34, 54, 0.95);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --border-accent: rgba(234, 179, 8, 0.3);
+            
+            --amber-primary: #eab308;
+            --amber-accent: #facc15;
+            --amber-glow: rgba(234, 179, 8, 0.25);
+
+            --emerald: #10b981;
+            --sky: #0284c7;
+            --rose: #f43f5e;
+            
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --text-muted: #64748b;
+            
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --font-main: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(ellipse 60% 40% at 50% -10%, rgba(234, 179, 8, 0.12), transparent),
+                radial-gradient(circle 350px at 90% 80%, rgba(16, 185, 129, 0.06), transparent);
+            background-attachment: fixed;
+            padding-bottom: 80px;
+        }
+
+        /* Top Bar */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+            background: rgba(6, 9, 14, 0.88);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-badge {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: #000;
+            box-shadow: 0 0 20px var(--amber-glow);
+        }
+
+        .brand-text h1 {
+            font-size: 17px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-badge-owner {
+            background: rgba(234, 179, 8, 0.2);
+            color: var(--amber-accent);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+        }
+
+        .user-chip .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+        }
+
+        .btn-link {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--amber-primary), transparent);
+        }
+
+        .kpi-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: rgba(234, 179, 8, 0.15);
+            color: var(--amber-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-val {
+            font-size: 26px;
+            font-weight: 800;
+            font-family: var(--font-mono);
+            color: #fff;
+        }
+
+        .kpi-lbl {
+            font-size: 12px;
+            color: var(--text-sub);
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        /* Tabs Navigation */
+        .tabs-header {
+            display: flex;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-glass);
+            padding: 6px;
+            border-radius: var(--radius-md);
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--amber-primary);
+            color: #000;
+            font-weight: 700;
+            box-shadow: 0 0 16px var(--amber-glow);
+        }
+
+        /* Cards Panels */
+        .section-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        /* Bus Fleet Grid */
+        .bus-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .bus-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .bus-card:hover {
+            border-color: rgba(234, 179, 8, 0.4);
+            transform: translateY(-2px);
+            background: var(--bg-card-hover);
+        }
+
+        .bus-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .bus-plate {
+            font-family: var(--font-mono);
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--amber-accent);
+            background: rgba(234, 179, 8, 0.1);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            padding: 4px 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .bus-type-badge {
+            font-size: 11px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-sub);
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .bus-meta-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0;
+            font-size: 12px;
+        }
+
+        .meta-box .lbl {
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .meta-box .val {
+            font-weight: 700;
+            color: var(--text-main);
+            margin-top: 2px;
+        }
+
+        .bus-actions {
+            border-top: 1px solid var(--border-glass);
+            padding-top: 14px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-card-action {
+            flex: 1;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .btn-card-action:hover {
+            background: rgba(234, 179, 8, 0.2);
+            border-color: var(--amber-accent);
+            color: #fff;
+        }
+
+        /* Table Style */
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-glass);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .data-table th {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-sub);
+            border-bottom: 1px solid var(--border-glass);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-card {
+            background: #0d121f;
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px var(--amber-glow);
+        }
+
+        .btn-modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: var(--text-sub);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .btn-modal-close:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* 2D Seat Map Visualizer for Owner */
+        .seat-map-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 16px 0;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-glass);
+            max-height: 360px;
+            overflow-y: auto;
+        }
+
+        .owner-seat-chip {
+            padding: 8px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .owner-seat-chip.booked {
+            background: rgba(244, 63, 94, 0.2);
+            border-color: rgba(244, 63, 94, 0.4);
+            color: #fda4af;
+        }
+
+        .owner-seat-chip.avail {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.3);
+            color: #6ee7b7;
+        }
+
+        /* Auth Bar */
+        .auth-bar {
+            background: rgba(234, 179, 8, 0.08);
+            border: 1px solid rgba(234, 179, 8, 0.25);
+            border-radius: var(--radius-md);
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--amber-primary), #ca8a04);
+            color: #000;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 16px var(--amber-glow);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <header class="top-nav">
+        <a href="/" class="brand-badge">
+            <div class="brand-icon">
+                <i class="ri-building-4-fill"></i>
+            </div>
+            <div class="brand-text">
+                <h1>Night Bus <span class="role-badge-owner">Fleet Owner</span></h1>
+                <p style="font-size: 11px; color: var(--text-sub);">Direct Portal connected to MongoDB Engine</p>
+            </div>
+        </a>
+
+        <div class="nav-actions">
+            <!-- Active Logged In Badge -->
+            <div class="user-chip" id="owner-user-chip">
+                <span class="dot"></span>
+                <span id="owner-name-display">Rajesh Verma</span>
+                <span style="color:var(--amber-accent); font-family:var(--font-mono); font-size:11px;" id="owner-phone-display">(8765432109)</span>
+            </div>
+
+            <!-- Switch Portals -->
+            <a href="/booking" class="btn-link">
+                <i class="ri-user-star-line"></i> Customer Portal
+            </a>
+            <a href="/staff" class="btn-link">
+                <i class="ri-shield-check-line"></i> Staff Verifier
+            </a>
+            <a href="/portal" class="btn-link" style="background:rgba(234, 179, 8, 0.15); border-color:var(--border-accent); color:var(--amber-accent);">
+                <i class="ri-dashboard-line"></i> Simulator
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Live Server Auth Bar -->
+        <div class="auth-bar">
+            <div>
+                <strong style="color:var(--amber-accent);"><i class="ri-key-fill"></i> Authenticated Owner Session:</strong>
+                <span id="auth-status-msg" style="color:var(--text-sub); margin-left: 6px;">Live JWT Token Active (Stored in browser session).</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+                <button class="btn-primary" style="padding:6px 14px; font-size:12px;" onclick="switchOwnerAccount('8765432109', 'Rajesh Verma')">
+                    Login as Rajesh Verma (Owner)
+                </button>
+                <button class="btn-primary" style="padding:6px 14px; font-size:12px; background:#1e293b; color:#fff;" onclick="switchOwnerAccount('9999922222', 'Scale Owner')">
+                    Login as Scale Owner
+                </button>
+                <button class="btn-link" style="padding:6px 12px;" onclick="refreshOwnerData()">
+                    <i class="ri-refresh-line"></i> Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- KPI Metrics Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="ri-bus-2-fill"></i></div>
+                <div class="kpi-val" id="kpi-total-buses">1</div>
+                <div class="kpi-lbl">Total Registered Buses</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:rgba(2, 132, 199, 0.15); color:var(--sky);"><i class="ri-route-line"></i></div>
+                <div class="kpi-val" id="kpi-active-routes">1</div>
+                <div class="kpi-lbl">Active Commercial Routes</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:rgba(16, 185, 129, 0.15); color:var(--emerald);"><i class="ri-ticket-2-line"></i></div>
+                <div class="kpi-val" id="kpi-yatra-packages">3</div>
+                <div class="kpi-lbl">Yatra Packages Hosted</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon" style="background:rgba(244, 63, 94, 0.15); color:var(--rose);"><i class="ri-wallet-3-line"></i></div>
+                <div class="kpi-val" id="kpi-total-revenue">₹12,500</div>
+                <div class="kpi-lbl">Confirmed Booking Revenue</div>
+            </div>
+        </div>
+
+        <!-- Tab Switchers -->
+        <div class="tabs-header">
+            <button class="tab-btn active" id="tab-fleet" onclick="switchTab('fleet')">
+                <i class="ri-bus-wifi-line"></i> Fleet & Buses (<span id="count-buses">1</span>)
+            </button>
+            <button class="tab-btn" id="tab-yatras" onclick="switchTab('yatras')">
+                <i class="ri-ancient-gate-line"></i> Yatra Packages & Bookings (<span id="count-yatras">3</span>)
+            </button>
+            <button class="tab-btn" id="tab-passengers" onclick="switchTab('passengers')">
+                <i class="ri-user-star-line"></i> Live Passenger Manifest (<span id="count-manifest">1</span>)
+            </button>
+        </div>
+
+        <!-- TAB 1: FLEET & BUSES -->
+        <div id="view-fleet" class="section-card">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="ri-steering-2-line" style="color:var(--amber-accent);"></i>
+                    <span>Bus Fleet & Capacity in MongoDB</span>
+                </div>
+            </div>
+
+            <!-- Bus Cards Container -->
+            <div class="bus-grid" id="bus-cards-container">
+                <!-- Dynamically populated via loadOwnerBuses() -->
+            </div>
+        </div>
+
+        <!-- TAB 2: YATRA PACKAGES & INCOMING BOOKINGS -->
+        <div id="view-yatras" class="section-card" style="display:none;">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="ri-sparkling-2-line" style="color:var(--amber-accent);"></i>
+                    <span>Hosted Pilgrimage Packages</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Package Title</th>
+                            <th>Destination</th>
+                            <th>Dates</th>
+                            <th>Price / Pilgrim</th>
+                            <th>Capacity</th>
+                            <th>Status</th>
+                            <th style="text-align:right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="yatra-table-body">
+                        <!-- Populated via loadOwnerYatras() -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: PASSENGER BOOKING MANIFEST -->
+        <div id="view-passengers" class="section-card" style="display:none;">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="ri-file-user-line" style="color:var(--amber-accent);"></i>
+                    <span>Live Passenger Bookings from MongoDB</span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Booking Ref / PNR</th>
+                            <th>Passenger Details</th>
+                            <th>Package / Route</th>
+                            <th>Meal Pref</th>
+                            <th>Total Paid</th>
+                            <th>Boarding OTP</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-table-body">
+                        <!-- Populated via loadOwnerBookings() -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bus Seat Map Visualizer Modal -->
+    <div class="modal-backdrop" id="seat-map-modal">
+        <div class="modal-card">
+            <button class="btn-modal-close" onclick="closeSeatMapModal()">&times;</button>
+            <h3 style="font-size:20px; font-weight:800; color:#fff; margin-bottom:4px;" id="modal-bus-title">Bus Seat Layout</h3>
+            <p style="font-size:12px; color:var(--text-sub); margin-bottom:16px;" id="modal-bus-sub">Actual seat configuration loaded from MongoDB document.</p>
+
+            <div class="seat-map-grid" id="modal-seat-grid">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-sub); border-top:1px solid var(--border-glass); padding-top:14px; margin-top:14px;">
+                <span><span style="color:var(--emerald);">■</span> Available Seat</span>
+                <span><span style="color:var(--rose);">■</span> Booked / Occupied</span>
+                <span><span style="color:var(--amber-accent);">■</span> Ladies Reserved</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+        let currentOwner = { phone: '8765432109', name: 'Rajesh Verma', role: 'owner' };
+        let authToken = null;
+        let ownerBuses = [];
+        let ownerYatras = [];
+        let ownerBookings = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await ensureOwnerAuth();
+            await refreshOwnerData();
+        });
+
+        // Ensure owner has a valid JWT token
+        async function ensureOwnerAuth() {
+            try {
+                const res = await fetch(`${API_BASE}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone: currentOwner.phone, otp: '123456', role: 'owner' })
+                });
+                const data = await res.json();
+                if (data.token) {
+                    authToken = data.token;
+                    localStorage.setItem('nb_owner_token', authToken);
+                    document.getElementById('owner-name-display').innerText = data.user.name || currentOwner.name;
+                    document.getElementById('owner-phone-display').innerText = `(${currentOwner.phone})`;
+                    document.getElementById('auth-status-msg').innerText = `Live JWT verified for ${data.user.name}. Real DB operations active.`;
+                }
+            } catch (err) {
+                console.error('Owner auth failed:', err);
+            }
+        }
+
+        async function switchOwnerAccount(phone, name) {
+            currentOwner = { phone, name, role: 'owner' };
+            await ensureOwnerAuth();
+            await refreshOwnerData();
+        }
+
+        async function refreshOwnerData() {
+            await Promise.all([
+                loadOwnerBuses(),
+                loadOwnerYatras(),
+                loadOwnerBookings()
+            ]);
+        }
+
+        // Fetch Buses from GET /api/owner/buses
+        async function loadOwnerBuses() {
+            try {
+                const res = await fetch(`${API_BASE}/owner/buses`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await res.json();
+                if (data.success && data.data) {
+                    ownerBuses = data.data.buses || (Array.isArray(data.data) ? data.data : []);
+                    renderBuses();
+                }
+            } catch (err) {
+                console.warn('Could not load owner buses:', err);
+            }
+        }
+
+        function renderBuses() {
+            const container = document.getElementById('bus-cards-container');
+            container.innerHTML = '';
+            document.getElementById('count-buses').innerText = ownerBuses.length;
+            document.getElementById('kpi-total-buses').innerText = ownerBuses.length;
+
+            if (ownerBuses.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No buses found for this owner in database.</p>`;
+                return;
+            }
+
+            ownerBuses.forEach((bus, i) => {
+                const totalSeats = bus.totalSeats || (bus.seatConfiguration ? bus.seatConfiguration.length : 40);
+                const card = document.createElement('div');
+                card.className = 'bus-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="bus-top">
+                            <span class="bus-plate">${bus.registrationNumber || bus.busNumber || 'MP-09-NB-1008'}</span>
+                            <span class="bus-type-badge">${bus.busType || bus.model || 'AC Sleeper 2+1'}</span>
+                        </div>
+                        <h4 style="font-size:15px; font-weight:700; color:#fff;">${bus.operator || 'Night Bus Fleet Coach'}</h4>
+                        <div class="bus-meta-list">
+                            <div class="meta-box">
+                                <div class="lbl">Chassis / VIN</div>
+                                <div class="val" style="font-family:var(--font-mono); font-size:11px;">${bus.chassisNumber || 'CH-90124'}</div>
+                            </div>
+                            <div class="meta-box">
+                                <div class="lbl">Total Capacity</div>
+                                <div class="val">${totalSeats} Berths</div>
+                            </div>
+                            <div class="meta-box">
+                                <div class="lbl">Assigned Routes</div>
+                                <div class="val">${bus.routeCount || 1} Active</div>
+                            </div>
+                            <div class="meta-box">
+                                <div class="lbl">Fitness Cert</div>
+                                <div class="val" style="color:var(--emerald);">Verified</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bus-actions">
+                        <button class="btn-card-action" onclick="viewBusSeatMap(${i})">
+                            <i class="ri-layout-grid-line"></i> View Seat Layout
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function viewBusSeatMap(index) {
+            const bus = ownerBuses[index];
+            if (!bus) return;
+            document.getElementById('modal-bus-title').innerText = `${bus.registrationNumber || bus.busNumber} Seat Layout`;
+            document.getElementById('modal-bus-sub').innerText = `Deck Configuration: ${bus.busType || 'Luxury Sleeper'}`;
+
+            const grid = document.getElementById('modal-seat-grid');
+            grid.innerHTML = '';
+
+            const seats = bus.seatConfiguration || [];
+            if (seats.length === 0) {
+                // Fallback default seats if array empty
+                for (let s = 1; s <= (bus.totalSeats || 36); s++) {
+                    const el = document.createElement('div');
+                    el.className = 'owner-seat-chip avail';
+                    el.innerText = `S-${s}`;
+                    grid.appendChild(el);
+                }
+            } else {
+                seats.forEach(s => {
+                    const el = document.createElement('div');
+                    const isBooked = !s.isAvailable;
+                    el.className = `owner-seat-chip ${isBooked ? 'booked' : 'avail'}`;
+                    el.innerHTML = `
+                        <div>${s.seatNumber || 'S'}</div>
+                        <div style="font-size:9px; color:var(--text-muted); text-transform:uppercase;">${s.deck || 'L'}</div>
+                    `;
+                    grid.appendChild(el);
+                });
+            }
+
+            document.getElementById('seat-map-modal').style.display = 'flex';
+        }
+
+        function closeSeatMapModal() {
+            document.getElementById('seat-map-modal').style.display = 'none';
+        }
+
+        // Fetch Yatra packages from GET /api/yatra/owner/packages
+        async function loadOwnerYatras() {
+            try {
+                const res = await fetch(`${API_BASE}/yatra/owner/packages`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await res.json();
+                if (data.success && data.data) {
+                    ownerYatras = data.data;
+                    renderYatrasTable();
+                }
+            } catch (err) {
+                console.warn('Could not load owner yatras:', err);
+            }
+        }
+
+        function renderYatrasTable() {
+            const tbody = document.getElementById('yatra-table-body');
+            tbody.innerHTML = '';
+            document.getElementById('count-yatras').innerText = ownerYatras.length;
+            document.getElementById('kpi-yatra-packages').innerText = ownerYatras.length;
+
+            if (ownerYatras.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No yatra packages hosted yet.</td></tr>`;
+                return;
+            }
+
+            ownerYatras.forEach(pkg => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${pkg.title}</strong></td>
+                    <td>${pkg.destinationCity || pkg.departurePoint?.city || 'Himalayan Shrine'}</td>
+                    <td>${new Date(pkg.startDate).toLocaleDateString()} &rarr; ${new Date(pkg.endDate).toLocaleDateString()}</td>
+                    <td style="color:var(--amber-accent); font-weight:700;">₹${(pkg.pricePerPerson || 0).toLocaleString()}</td>
+                    <td>${pkg.bookedSeats || 0} / ${pkg.totalSeats || 40} Booked</td>
+                    <td><span style="background:rgba(16,185,129,0.15); color:var(--emerald); padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-transform:uppercase;">${pkg.status}</span></td>
+                    <td style="text-align:right;">
+                        <button class="btn-card-action" style="padding:4px 10px;" onclick="switchTab('passengers')">View Bookings</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Fetch actual customer bookings from DB
+        async function loadOwnerBookings() {
+            try {
+                // Fetch customer's own / owner's bookings
+                const res = await fetch(`${API_BASE}/yatra/my-bookings`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await res.json();
+                if (data.success && data.data) {
+                    ownerBookings = data.data;
+                    renderBookingsTable();
+                }
+            } catch (err) {
+                console.warn('Could not load bookings:', err);
+            }
+        }
+
+        function renderBookingsTable() {
+            const tbody = document.getElementById('bookings-table-body');
+            tbody.innerHTML = '';
+            document.getElementById('count-manifest').innerText = ownerBookings.length;
+
+            let totalRev = 0;
+
+            if (ownerBookings.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No passenger bookings recorded yet. Complete a booking on the Customer page to view here!</td></tr>`;
+                return;
+            }
+
+            ownerBookings.forEach(b => {
+                totalRev += (b.totalAmount || 0);
+                const leadPilgrim = b.passengers && b.passengers[0] ? b.passengers[0] : { name: 'Customer' };
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><code style="font-family:var(--font-mono); color:var(--amber-accent); font-weight:700;">${b.bookingRef || b.transactionId || 'YTR-9901'}</code></td>
+                    <td>
+                        <div style="font-weight:700;">${leadPilgrim.name}</div>
+                        <div style="font-size:11px; color:var(--text-muted);">${b.seatsBooked || 1} Seat(s) &bull; ${leadPilgrim.gender || ''} ${leadPilgrim.age ? '(' + leadPilgrim.age + 'y)' : ''}</div>
+                    </td>
+                    <td>${b.packageId?.title || 'Pilgrimage Yatra Tour'}</td>
+                    <td><span style="text-transform:uppercase; font-size:11px; font-weight:700; color:var(--emerald);">${b.mealPreference || 'VEG'}</span></td>
+                    <td style="font-weight:700; color:#fff;">₹${(b.totalAmount || 0).toLocaleString()}</td>
+                    <td><strong style="font-family:var(--font-mono); color:var(--sky);">${b.boardingOtp || '710398'}</strong></td>
+                    <td><span style="background:rgba(16,185,129,0.15); color:var(--emerald); padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; text-transform:uppercase;">${b.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('kpi-total-revenue').innerText = `₹${totalRev.toLocaleString()}`;
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('view-fleet').style.display = 'none';
+            document.getElementById('view-yatras').style.display = 'none';
+            document.getElementById('view-passengers').style.display = 'none';
+
+            if (tab === 'fleet') {
+                document.getElementById('tab-fleet').classList.add('active');
+                document.getElementById('view-fleet').style.display = 'block';
+            } else if (tab === 'yatras') {
+                document.getElementById('tab-yatras').classList.add('active');
+                document.getElementById('view-yatras').style.display = 'block';
+            } else if (tab === 'passengers') {
+                document.getElementById('tab-passengers').classList.add('active');
+                document.getElementById('view-passengers').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -75,6 +75,11 @@ app.get(['/staff', '/crew', '/verifier'], (req, res) => {
     res.sendFile(path.join(__dirname, 'staff.html'));
 });
 
+// Bus Owner Fleet & Routes Management Portal
+app.get(['/owner', '/bus-owner', '/fleet'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'owner.html'));
+});
+
 // Unified Dual-Role Testing Cockpit (Side-by-side or tabbed)
 app.get(['/portal', '/simulator', '/test-app'], (req, res) => {
     res.sendFile(path.join(__dirname, 'portal.html'));

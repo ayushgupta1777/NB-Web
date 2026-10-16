@@ -137,34 +137,44 @@
             </div>
 
             <!-- Server Status & Actions -->
-            <div class="flex items-center gap-3">
-                <div id="server-status-pill" class="flex items-center gap-2 text-xs font-mono bg-zinc-900/80 border border-white/10 px-3 py-1.5 rounded-full shadow-inner">
+            <!-- Server Status & Actions -->
+            <div class="flex items-center gap-2.5 flex-wrap justify-end">
+                <div id="server-status-pill" class="hidden md:flex items-center gap-2 text-xs font-mono bg-zinc-900/80 border border-white/10 px-3 py-1.5 rounded-full shadow-inner">
                     <span id="server-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span id="server-status-text" class="text-zinc-300">Server: <strong class="text-emerald-400">Connected</strong></span>
                     <span id="server-latency" class="text-zinc-500 text-[10px]">4ms</span>
                 </div>
 
-                <!-- Backend Switcher Modal Trigger -->
-                <button onclick="toggleConfigModal()" title="API Configuration" class="text-xs bg-white/5 hover:bg-white/10 text-zinc-300 hover:text-white px-3 py-2 rounded-xl border border-white/10 transition-all flex items-center gap-1.5">
-                    <i class="ri-settings-4-line text-emerald-400"></i>
-                    <span class="hidden md:inline">API Host</span>
+                <!-- My Bookings Button -->
+                <button onclick="openMyBookingsModal()" class="text-xs bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300 hover:text-white px-3 py-2 rounded-xl border border-white/10 transition-all flex items-center gap-1.5 shadow-sm relative" title="View MongoDB Bookings">
+                    <i class="ri-ticket-2-fill text-emerald-400"></i>
+                    <span class="hidden sm:inline">My Bookings</span>
+                    <span id="header-my-bookings-count" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-1.5 py-0.2 rounded-full">0</span>
                 </button>
 
-                <!-- Switch to Staff Verifier & Testing Cockpit -->
-                <a href="/staff" class="text-xs bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5">
+                <!-- Switch to Staff Verifier & Owner Portal -->
+                <a href="/staff" class="text-xs bg-sky-500/15 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5" title="Conductor Scanner">
                     <i class="ri-shield-check-line text-sky-400"></i>
-                    <span class="hidden sm:inline">Staff Verifier</span>
+                    <span class="hidden lg:inline">Staff Verifier</span>
                 </a>
 
-                <a href="/portal" class="text-xs bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5">
-                    <i class="ri-dashboard-line text-amber-400"></i>
-                    <span class="hidden sm:inline">Dual Cockpit</span>
+                <a href="/owner" class="text-xs bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-3 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-[0_0_12px_rgba(245,158,11,0.2)]" title="Bus Fleet & Owner Cockpit">
+                    <i class="ri-building-4-line text-amber-400"></i>
+                    <span class="hidden lg:inline">Bus Owner</span>
                 </a>
 
-                <a href="index.html" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white px-3.5 py-2 rounded-xl border border-white/10 transition-colors flex items-center gap-1">
-                    <i class="ri-home-4-line"></i>
-                    <span class="hidden sm:inline">Home</span>
+                <a href="/portal" class="text-xs bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white px-3 py-2 rounded-xl border border-white/10 transition-all flex items-center gap-1.5">
+                    <i class="ri-dashboard-line text-zinc-400"></i>
+                    <span class="hidden lg:inline">Testing Cockpit</span>
                 </a>
+
+                <!-- User Session Pill / Login Trigger -->
+                <div id="header-user-container" class="flex items-center">
+                    <button onclick="openAuthModal()" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                        <i class="ri-user-3-fill"></i>
+                        <span>Login / Sign Up</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -454,7 +464,7 @@
         <!-- ============================================================== -->
         <!-- SECTION 2: YATRA TOUR PACKAGES (APP REPLICATION)               -->
         <!-- ============================================================== -->
-        <div id="section-yatra" class="hidden space-y-8">
+        <div id="section-yatra" class="hidden space-y-6">
             
             <!-- Yatra Header Banner -->
             <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/20 bg-gradient-to-r from-amber-950/20 via-zinc-900 to-zinc-950 shadow-2xl relative overflow-hidden">
@@ -469,39 +479,80 @@
                 </div>
             </div>
 
+            <!-- Fast-Track QA Test Scenarios Banner -->
+            <div class="glass-panel p-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ri-flashlight-line text-amber-400 text-sm"></i> Fast-Track QA Testing Scenarios:
+                    </span>
+                    <span class="text-xs text-zinc-400 hidden sm:inline">Click any scenario to simulate & verify instantly</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="runYatraTestScenario('chardham_jain')" class="text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5">
+                        <span>🏔️ Char Dham (3 Pilgrims &bull; Jain Meals)</span>
+                    </button>
+                    <button onclick="runYatraTestScenario('vaishno_senior')" class="text-xs bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5">
+                        <span>🛕 Vaishno Devi (Senior &bull; Wheelchair)</span>
+                    </button>
+                    <button onclick="runYatraTestScenario('mahakal_bhasma')" class="text-xs bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5">
+                        <span>🔱 Mahakal (VIP Bhasma Aarti)</span>
+                    </button>
+                    <button onclick="triggerFlowerShower()" class="text-xs bg-pink-500/20 hover:bg-pink-500/30 text-pink-300 border border-pink-500/40 px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1.5">
+                        <span>🌸 Flower Shower</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Yatra Package Cards Grid -->
             <div id="yatra-packages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <!-- Dynamically populated -->
             </div>
 
-            <!-- Selected Yatra Booking Drawer Modal -->
-            <div id="yatra-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-                <div class="bg-zinc-900 border border-white/10 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative">
+            <!-- Comprehensive Yatra Details & Pilgrim Booking Modal -->
+            <div id="yatra-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+                <div class="bg-zinc-900 border border-white/10 rounded-3xl max-w-3xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative">
                     <button onclick="closeYatraModal()" class="absolute top-5 right-5 text-zinc-400 hover:text-white p-2 rounded-full bg-white/5 hover:bg-white/10 transition-colors">
                         <i class="ri-close-line text-xl"></i>
                     </button>
 
-                    <div class="flex items-center gap-3 mb-4">
+                    <!-- Modal Top Header -->
+                    <div class="flex items-center gap-3 mb-2 flex-wrap">
                         <span id="yatra-modal-duration" class="text-xs bg-amber-500/20 text-amber-300 px-3 py-1 rounded-full font-bold">10 Days / 9 Nights</span>
                         <span id="yatra-modal-rating" class="text-xs text-amber-400 flex items-center gap-1 font-semibold"><i class="ri-star-fill"></i> 4.9 (480)</span>
+                        <span id="yatra-modal-dest" class="text-xs text-zinc-400 font-mono">Haridwar &bull; Kedarnath</span>
                     </div>
 
                     <h3 id="yatra-modal-title" class="text-2xl font-bold text-white mb-2">Char Dham Yatra Special</h3>
-                    <p id="yatra-modal-desc" class="text-sm text-zinc-400 mb-6 leading-relaxed">Complete darshan of Yamunotri, Gangotri, Kedarnath, and Badrinath with AC pushback bus and 3-star stay.</p>
+                    <p id="yatra-modal-desc" class="text-xs text-zinc-400 mb-5 leading-relaxed">Sacred pilgrimage through holy shrines with luxury coach travel and complete VIP assistance.</p>
 
-                    <!-- Inclusions Badges -->
-                    <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5 mb-6">
-                        <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider block mb-3">Package Inclusions</span>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-zinc-300">
-                            <div class="flex items-center gap-1.5"><i class="ri-bus-fill text-emerald-400"></i> AC Luxury Bus</div>
-                            <div class="flex items-center gap-1.5"><i class="ri-hotel-bed-fill text-blue-400"></i> 3★ Hotel Stay</div>
-                            <div class="flex items-center gap-1.5"><i class="ri-restaurant-fill text-amber-400"></i> Veg / Jain Meals</div>
-                            <div class="flex items-center gap-1.5"><i class="ri-shield-user-fill text-purple-400"></i> Darshan Guide</div>
-                        </div>
+                    <!-- Yatra Details Tabs (Matching App Spec: Overview | Itinerary | Meals & Stays) -->
+                    <div class="flex bg-zinc-950 p-1.5 rounded-2xl border border-white/10 gap-1.5 mb-6">
+                        <button id="yatra-tab-btn-overview" onclick="switchYatraModalTab('overview')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all bg-amber-500 text-zinc-950 flex items-center justify-center gap-1.5 shadow">
+                            <i class="ri-information-line"></i> Overview & Pilgrims
+                        </button>
+                        <button id="yatra-tab-btn-itinerary" onclick="switchYatraModalTab('itinerary')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <i class="ri-route-line"></i> Day-by-Day Itinerary
+                        </button>
+                        <button id="yatra-tab-btn-meals" onclick="switchYatraModalTab('meals')" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <i class="ri-restaurant-line"></i> Satvik Meals & Stay
+                        </button>
                     </div>
 
-                    <!-- Booking Form for Yatra -->
-                    <div class="space-y-4">
+                    <!-- TAB 1: OVERVIEW & PILGRIMS FORM -->
+                    <div id="yatra-view-overview" class="space-y-6">
+                        
+                        <!-- Inclusions Badges -->
+                        <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5">
+                            <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider block mb-3">Package Inclusions</span>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-zinc-300">
+                                <div class="flex items-center gap-1.5"><i class="ri-bus-fill text-emerald-400"></i> AC Luxury Bus</div>
+                                <div class="flex items-center gap-1.5"><i class="ri-hotel-bed-fill text-blue-400"></i> 3★ Hotel / Dharmshala</div>
+                                <div class="flex items-center gap-1.5"><i class="ri-restaurant-fill text-amber-400"></i> Pure Satvik Meals</div>
+                                <div class="flex items-center gap-1.5"><i class="ri-shield-user-fill text-purple-400"></i> Darshan Escort</div>
+                            </div>
+                        </div>
+
+                        <!-- Date & Batch Selection -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Departure Batch Date</label>
@@ -512,57 +563,105 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Number of Pilgrims</label>
-                                <select id="yatra-pilgrims-count" onchange="updateYatraSummary()" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
-                                    <option value="1">1 Pilgrim</option>
-                                    <option value="2" selected>2 Pilgrims</option>
-                                    <option value="3">3 Pilgrims</option>
-                                    <option value="4">4 Pilgrims</option>
+                                <label class="block text-xs font-semibold text-zinc-400 mb-1.5">Boarding Pickup Point</label>
+                                <select id="yatra-pickup-select" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
+                                    <option>Haridwar Railway Station / ISBT Bus Stand (07:00 AM)</option>
+                                    <option>Rishikesh Natraj Chowk (08:30 AM)</option>
+                                    <option>Dehradun ISBT Platform 3 (06:00 AM)</option>
                                 </select>
                             </div>
                         </div>
 
-                        <!-- Pilgrim Details -->
-                        <div class="pt-4 border-t border-white/5 space-y-3">
-                            <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Lead Pilgrim & Preferences</span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <input type="text" id="yatra-lead-name" placeholder="Full Name as on Aadhaar" value="Rajesh Kumar Sharma" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
-                                <input type="tel" id="yatra-lead-phone" placeholder="Mobile Number" value="9876543210" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none focus:border-amber-500">
+                        <!-- Dynamic Pilgrims Section (addPassenger / removePassenger from App) -->
+                        <div class="pt-4 border-t border-white/10">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <span class="text-xs font-bold text-white uppercase tracking-wider block">Registered Pilgrims</span>
+                                    <span class="text-[11px] text-zinc-400">Add names as per Government ID for VIP Darshan passes</span>
+                                </div>
+                                <button type="button" onclick="addYatraPilgrim()" class="text-xs bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl font-semibold transition-all flex items-center gap-1">
+                                    <i class="ri-user-add-line"></i> + Add Pilgrim
+                                </button>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="block text-[11px] text-zinc-500 mb-1">Meal Preference (Per App Spec)</label>
-                                    <select id="yatra-meal-pref" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                                        <option value="veg">Pure Vegetarian (No Onion/Garlic option)</option>
-                                        <option value="jain">Jain Vegetarian</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] text-zinc-500 mb-1">Government ID Proof</label>
-                                    <div class="flex gap-2">
-                                        <select id="yatra-id-type" class="w-1/3 bg-zinc-950 border border-white/10 rounded-xl px-2 py-2 text-xs text-white outline-none">
-                                            <option value="aadhaar">Aadhaar</option>
-                                            <option value="voter">Voter ID</option>
-                                            <option value="passport">Passport</option>
-                                        </select>
-                                        <input type="text" id="yatra-id-number" placeholder="ID Number" value="9842-1234-5678" class="w-2/3 bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
-                                    </div>
-                                </div>
+
+                            <!-- Pilgrim Cards Container -->
+                            <div id="yatra-pilgrims-container" class="space-y-3">
+                                <!-- Dynamically populated by renderYatraPilgrimCards() -->
                             </div>
                         </div>
 
-                        <!-- Price & Booking Action -->
-                        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
-                            <div>
-                                <span class="text-xs text-zinc-400 block">Total Package Amount</span>
-                                <span id="yatra-total-price" class="text-2xl font-extrabold text-amber-400">₹49,998</span>
+                        <!-- Special Requests & Accessibility -->
+                        <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5 space-y-3">
+                            <span class="text-xs font-semibold text-zinc-400 uppercase tracking-wider block">Special Assistance & Preferences</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-zinc-300">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="yatra-req-wheelchair" class="rounded accent-amber-500">
+                                    <span>Senior Citizen Wheelchair / Pony Support</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="yatra-req-ground" checked class="rounded accent-amber-500">
+                                    <span>Ground Floor Room Request</span>
+                                </label>
                             </div>
-                            <button onclick="confirmYatraBooking()" class="px-8 py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-sm rounded-xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)]">
-                                Confirm Yatra Booking
-                            </button>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <input type="text" id="yatra-emergency-name" placeholder="Emergency Contact Person" value="Virendra Sharma (Brother)" class="w-full bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                                <input type="tel" id="yatra-emergency-phone" placeholder="Emergency Phone (+91)" value="94250 99881" class="w-full bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- TAB 2: DAY-BY-DAY ITINERARY -->
+                    <div id="yatra-view-itinerary" class="hidden space-y-4">
+                        <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1">Detailed Pilgrimage Schedule</span>
+                            <p class="text-xs text-zinc-400">Complete day-by-day travel, temple darshan, and night halts itinerary.</p>
+                        </div>
+                        <div id="yatra-itinerary-timeline" class="space-y-3 pl-2 border-l-2 border-amber-500/30">
+                            <!-- Populated dynamically via JS -->
                         </div>
                     </div>
+
+                    <!-- TAB 3: SATVIK MEALS & STAY -->
+                    <div id="yatra-view-meals" class="hidden space-y-4">
+                        <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5">
+                            <span class="text-xs font-bold text-amber-400 uppercase tracking-wider block mb-1">Satvik Food & Accommodation Policy</span>
+                            <p class="text-xs text-zinc-400">Night Bus adheres to strict religious culinary guidelines and verified hygienic stays.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-zinc-300">
+                            <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5 space-y-2">
+                                <div class="font-bold text-amber-400 flex items-center gap-1.5"><i class="ri-leaf-line"></i> Pure Vegetarian Meals</div>
+                                <p class="text-zinc-400 leading-relaxed">Nutritious, fresh sattvic breakfast, lunch, and dinner. No onion or garlic on holy fasting days.</p>
+                            </div>
+                            <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5 space-y-2">
+                                <div class="font-bold text-amber-400 flex items-center gap-1.5"><i class="ri-shield-star-line"></i> Jain Saatvik Food</div>
+                                <p class="text-zinc-400 leading-relaxed">Dedicated meal preparation without root vegetables (potatoes, onions, garlic), adhering to strict Jain fasting protocols.</p>
+                            </div>
+                            <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5 space-y-2">
+                                <div class="font-bold text-sky-400 flex items-center gap-1.5"><i class="ri-hotel-bed-line"></i> 3★ Verified Stay</div>
+                                <p class="text-zinc-400 leading-relaxed">Clean, family-friendly hotel rooms and temple ashrams with attached hot water bathrooms and power backup.</p>
+                            </div>
+                            <div class="bg-zinc-950 p-4 rounded-2xl border border-white/5 space-y-2">
+                                <div class="font-bold text-emerald-400 flex items-center gap-1.5"><i class="ri-pulse-line"></i> Medical & Oxygen Support</div>
+                                <p class="text-zinc-400 leading-relaxed">All high-altitude coaches carry portable oxygen cylinders and first aid kits with trained tour leads.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Price & Booking Action Footer -->
+                    <div class="pt-5 mt-6 border-t border-white/10 flex items-center justify-between flex-wrap gap-4">
+                        <div>
+                            <span class="text-[11px] text-zinc-400 block uppercase">Total Package Price (<span id="yatra-footer-pilgrim-count">2</span> Pilgrims)</span>
+                            <span id="yatra-total-price" class="text-2xl font-black text-amber-400">₹49,998</span>
+                        </div>
+                        <button onclick="confirmYatraBooking()" class="px-8 py-3.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-sm rounded-xl transition-all shadow-[0_0_20px_rgba(245,158,11,0.4)] flex items-center gap-2">
+                            <i class="ri-shield-check-fill"></i>
+                            <span>Confirm Yatra Booking</span>
+                        </button>
+                    </div>
+
                 </div>
+            </div>
             </div>
 
         </div>
@@ -658,13 +757,16 @@
 
                 <!-- Ticket Actions Footer -->
                 <div class="p-4 bg-zinc-900 border-t border-white/10 flex flex-wrap items-center gap-2">
-                    <button onclick="window.print()" class="flex-1 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                    <button onclick="window.print()" class="py-2.5 px-3 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
                         <i class="ri-printer-line"></i> Print
                     </button>
                     <a id="ticket-staff-link" href="/staff" target="_blank" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(14,165,233,0.3)]">
                         <i class="ri-shield-check-line"></i> Verify on Staff
                     </a>
-                    <button onclick="closeTicketModal()" class="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-xl text-xs font-bold transition-colors">
+                    <a href="/owner" target="_blank" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-500 text-zinc-950 font-bold rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
+                        <i class="ri-building-4-line"></i> Owner Manifest
+                    </a>
+                    <button onclick="closeTicketModal()" class="py-2.5 px-4 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-xl text-xs font-bold transition-colors">
                         Done
                     </button>
                 </div>
@@ -709,6 +811,165 @@
     </div>
 
     <!-- ============================================================== -->
+    <!-- REAL USER LOGIN & SIGNUP MODAL (PHONE + 6-DIGIT OTP)           -->
+    <!-- ============================================================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/15 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-5 right-5 text-zinc-400 hover:text-white transition-colors text-xl">
+                <i class="ri-close-line"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl font-bold">
+                    <i class="ri-shield-keyhole-line"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Night Bus Authentication</h3>
+                    <p class="text-xs text-zinc-400">Live MongoDB JWT Session Gateway</p>
+                </div>
+            </div>
+
+            <!-- Auth Mode Switcher -->
+            <div class="flex p-1 bg-zinc-950 rounded-xl border border-white/10 mb-5">
+                <button id="auth-tab-otp" onclick="switchAuthTab('otp')" class="flex-1 py-2 text-xs font-semibold rounded-lg bg-emerald-500 text-zinc-950 transition-all">
+                    📱 Phone + OTP
+                </button>
+                <button id="auth-tab-personas" onclick="switchAuthTab('personas')" class="flex-1 py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-white transition-all">
+                    ⚡ 1-Click Personas
+                </button>
+            </div>
+
+            <!-- VIEW 1: PHONE + 6-DIGIT OTP (REAL SERVER FLOW) -->
+            <div id="auth-view-otp" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wider">Mobile Number</label>
+                    <div class="flex items-center bg-zinc-950 border border-white/10 rounded-xl px-3 py-2.5 focus-within:border-emerald-500 transition-colors">
+                        <span class="text-xs font-mono text-zinc-500 mr-2 border-r border-white/10 pr-2">+91</span>
+                        <input type="tel" id="auth-phone-input" placeholder="Enter 10-digit phone" value="9876543210" class="bg-transparent text-white text-sm outline-none w-full font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wider">Full Name (For New User Signup)</label>
+                    <input type="text" id="auth-name-input" placeholder="Amit Kumar" value="Amit Kumar" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white outline-none focus:border-emerald-500 transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wider">Role</label>
+                    <select id="auth-role-select" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-white outline-none focus:border-emerald-500 transition-colors">
+                        <option value="customer">Passenger / Customer</option>
+                        <option value="bus_owner">Bus Fleet Owner</option>
+                        <option value="crew">Conductor / Crew Staff</option>
+                    </select>
+                </div>
+
+                <div class="flex gap-2">
+                    <button id="btn-send-otp" onclick="sendPhoneOTP()" class="flex-1 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl text-xs font-bold transition-all border border-white/10 flex items-center justify-center gap-1.5">
+                        <i class="ri-mail-send-line text-emerald-400"></i>
+                        <span>Send 6-Digit OTP</span>
+                    </button>
+                </div>
+
+                <!-- OTP Status Feedback -->
+                <div id="auth-otp-feedback" class="hidden text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 p-2.5 rounded-xl font-mono flex items-center justify-between">
+                    <span id="auth-otp-feedback-text">OTP Sent to phone!</span>
+                    <button onclick="autofillCurrentOTP()" class="underline text-emerald-400 hover:text-white font-bold ml-2">Auto-fill</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1.5 uppercase tracking-wider">Enter 6-Digit OTP</label>
+                    <input type="text" id="auth-otp-input" placeholder="123456" maxlength="6" value="123456" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2.5 text-center text-lg tracking-widest font-mono text-emerald-400 outline-none focus:border-emerald-500 transition-colors">
+                </div>
+
+                <button id="btn-verify-otp" onclick="verifyPhoneOTP()" class="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold rounded-xl text-sm transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] flex items-center justify-center gap-2">
+                    <i class="ri-login-circle-fill text-lg"></i>
+                    <span>Verify OTP & Sign In</span>
+                </button>
+            </div>
+
+            <!-- VIEW 2: 1-CLICK FAST PERSONAS (INSTANT ROLES) -->
+            <div id="auth-view-personas" class="space-y-3 hidden">
+                <p class="text-xs text-zinc-400 mb-2">Click any seeded real account to sign in immediately without manual typing:</p>
+
+                <!-- Persona 1: Customer -->
+                <div onclick="quickLoginPersona('customer', '9876543210', 'Amit Kumar')" class="p-3.5 bg-zinc-950 hover:bg-emerald-500/10 border border-white/10 hover:border-emerald-500/40 rounded-2xl cursor-pointer transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+                            <i class="ri-user-smile-line"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-white block group-hover:text-emerald-300">Amit Kumar (Passenger)</span>
+                            <span class="text-[11px] font-mono text-zinc-400">+91 9876543210 &bull; Verified Customer</span>
+                        </div>
+                    </div>
+                    <span class="text-xs text-emerald-400 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </div>
+
+                <!-- Persona 2: Bus Owner -->
+                <div onclick="quickLoginPersona('bus_owner', '8765432109', 'Rajesh Verma', true)" class="p-3.5 bg-zinc-950 hover:bg-amber-500/10 border border-white/10 hover:border-amber-500/40 rounded-2xl cursor-pointer transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+                            <i class="ri-building-4-line"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-white block group-hover:text-amber-300">Rajesh Verma (Bus Fleet Owner)</span>
+                            <span class="text-[11px] font-mono text-zinc-400">+91 8765432109 &bull; Owner Portal</span>
+                        </div>
+                    </div>
+                    <span class="text-xs text-amber-400 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </div>
+
+                <!-- Persona 3: Staff Crew -->
+                <div onclick="quickLoginPersona('crew', '7654321098', 'Priya Sharma')" class="p-3.5 bg-zinc-950 hover:bg-sky-500/10 border border-white/10 hover:border-sky-500/40 rounded-2xl cursor-pointer transition-all flex items-center justify-between group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold">
+                            <i class="ri-shield-check-line"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-white block group-hover:text-sky-300">Priya Sharma (Crew Conductor)</span>
+                            <span class="text-[11px] font-mono text-zinc-400">+91 7654321098 &bull; Staff QR Verifier</span>
+                        </div>
+                    </div>
+                    <span class="text-xs text-sky-400 group-hover:translate-x-1 transition-transform">&rarr;</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- REAL MY BOOKINGS MODAL (PERSISTED IN MONGODB)                   -->
+    <!-- ============================================================== -->
+    <div id="my-bookings-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-zinc-900 border border-white/15 rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative max-h-[85vh] flex flex-col">
+            <button onclick="closeMyBookingsModal()" class="absolute top-5 right-5 text-zinc-400 hover:text-white transition-colors text-xl">
+                <i class="ri-close-line"></i>
+            </button>
+
+            <div class="flex items-center justify-between pb-4 border-b border-white/10 mb-4 flex-wrap gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 text-xl font-bold">
+                        <i class="ri-ticket-2-fill"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">My Confirmed Bookings</h3>
+                        <p class="text-xs text-zinc-400" id="my-bookings-sub">Real records retrieved from MongoDB backend</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="loadMyBookings()" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white px-3 py-1.5 rounded-lg border border-white/10 flex items-center gap-1">
+                        <i class="ri-refresh-line"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bookings List Container -->
+            <div id="my-bookings-list" class="flex-grow overflow-y-auto space-y-3 pr-1">
+                <!-- Dynamically rendered via loadMyBookings() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
     <!-- DEVELOPER & TESTER DIAGNOSTICS DRAWER                          -->
     <!-- ============================================================== -->
     <div id="diagnostics-drawer" class="fixed bottom-0 left-0 right-0 z-40 bg-zinc-950/95 border-t border-white/15 p-4 shadow-2xl backdrop-blur-xl hidden transition-all duration-300">
@@ -735,6 +996,12 @@
         let activeBus = null;
         let selectedSeats = [];
         let seatPrice = 850;
+
+        // Auth & Live Session State
+        let currentAuthUser = null;
+        let currentAuthToken = localStorage.getItem('nb_auth_token') || null;
+        let lastGeneratedOtp = '123456';
+        let myBookingsList = [];
 
         // Sample / Live Journeys Data
         const DEMO_BUSES = [
@@ -813,7 +1080,7 @@
             {
                 id: 'yatra_01',
                 title: 'Char Dham Yatra Special',
-                destination: 'Haridwar, Kedarnath & Badrinath',
+                destination: 'Haridwar, Yamunotri, Gangotri, Kedarnath, Badrinath',
                 duration: '10 Days / 9 Nights',
                 pricePerPerson: 24999,
                 rating: 4.9,
@@ -821,12 +1088,24 @@
                 totalSeats: 40,
                 bookedSeats: 34,
                 image: 'assets/yatra.png',
-                desc: 'Sacred journey through Yamunotri, Gangotri, Kedarnath, and Badrinath with dedicated VIP Temple darshan passes, pure satvik meals, and luxury pushback coaches.'
+                desc: 'Sacred journey through Yamunotri, Gangotri, Kedarnath, and Badrinath with dedicated VIP Temple darshan passes, pure satvik meals, and luxury pushback coaches.',
+                itinerary: [
+                    { day: 'Day 1', title: 'Haridwar to Barkot', desc: 'Departure from Haridwar via Kempty Falls. Evening Aarti and overnight stay in Barkot.' },
+                    { day: 'Day 2', title: 'Yamunotri Holy Darshan', desc: 'Trek to holy Yamunotri Dham, holy dip in Surya Kund, and Divya Shila pooja.' },
+                    { day: 'Day 3', title: 'Barkot to Uttarkashi', desc: 'Scenic Himalayan drive. Visit ancient Kashi Vishwanath Mandir & Shakti Temple in Uttarkashi.' },
+                    { day: 'Day 4', title: 'Gangotri Temple Darshan', desc: 'Drive to holy Gangotri Dham, Bhagirathi snan, temple darshan and return to Uttarkashi.' },
+                    { day: 'Day 5', title: 'Uttarkashi to Guptkashi', desc: 'Travel along Mandakini river with majestic valley views. Health checkup at Guptkashi.' },
+                    { day: 'Day 6', title: 'Kedarnath Holy Trek / Helicopter', desc: 'Ascent to Kedarnath. Evening Bhasma Aarti at holy Jyotirlinga and night halt near shrine.' },
+                    { day: 'Day 7', title: 'Morning Darshan & Descent', desc: 'Early morning Abhishek darshan of Lord Shiva, descent to Sonprayag and stay at Guptkashi.' },
+                    { day: 'Day 8', title: 'Guptkashi to Badrinath', desc: 'Drive through Chopta & Joshimath. Reach holy Badrinath Dham, evening Aarti at temple.' },
+                    { day: 'Day 9', title: 'Badrinath Darshan & Mana Village', desc: 'Tapt Kund snan, Badri Vishal darshan, visit India\'s first village Mana, Vyas Gufa, and travel to Rudraprayag.' },
+                    { day: 'Day 10', title: 'Rishikesh Ganga Aarti & Departure', desc: 'Drive to Rishikesh, visit Ram Jhula & Parmarth Niketan Ganga Aarti. Final drop at Haridwar.' }
+                ]
             },
             {
                 id: 'yatra_02',
                 title: 'Vaishno Devi Deluxe Darshan',
-                destination: 'Katra, Bhawan, Shiv Khori',
+                destination: 'Katra, Holy Bhawan, Shiv Khori',
                 duration: '4 Days / 3 Nights',
                 pricePerPerson: 6499,
                 rating: 4.8,
@@ -834,7 +1113,13 @@
                 totalSeats: 40,
                 bookedSeats: 28,
                 image: 'assets/yatra.png',
-                desc: 'Comfortable pilgrimage package from Delhi/Chandigarh to Katra with helicopter booking assistance, Yatra slip priority, and 3-star hotel accommodation.'
+                desc: 'Comfortable pilgrimage package from Delhi/Chandigarh to Katra with helicopter booking assistance, Yatra slip priority, and 3-star hotel accommodation.',
+                itinerary: [
+                    { day: 'Day 1', title: 'Delhi/Indore to Katra via AC Sleeper Coach', desc: 'Comfortable overnight highway journey with pure veg refreshments.' },
+                    { day: 'Day 2', title: 'Holy Bhawan Trek & Maa Vaishno Darshan', desc: 'Morning arrival in Katra base. Priority Yatra RFID slip, trek or battery car to Bhawan. Divine Darshan of Holy Pindies.' },
+                    { day: 'Day 3', title: 'Bhairon Ghati Ropeway & Shiv Khori Cave', desc: 'Visit Bhairon Temple via scenic ropeway. Excursion to sacred Shiv Khori natural cave shrine.' },
+                    { day: 'Day 4', title: 'Prasad Collection & Return Journey', desc: 'Morning Katra local market, holy dry fruit prasad collection, and luxury coach return.' }
+                ]
             },
             {
                 id: 'yatra_03',
@@ -847,7 +1132,12 @@
                 totalSeats: 35,
                 bookedSeats: 29,
                 image: 'assets/yatra.png',
-                desc: 'Experience early morning Bhasma Aarti at Mahakaleshwar Temple, boat ride on the Narmada River, and sacred darshan at Omkareshwar Jyotirlinga.'
+                desc: 'Experience early morning Bhasma Aarti at Mahakaleshwar Temple, boat ride on the Narmada River, and sacred darshan at Omkareshwar Jyotirlinga.',
+                itinerary: [
+                    { day: 'Day 1', title: 'Indore Pickup & Transfer to Ujjain', desc: 'Arrival at Indore/Ujjain. Check-in at hotel, visit Sandipani Ashram, Gadkalika, and Mahakal Lok Corridor.' },
+                    { day: 'Day 2', title: 'VIP Bhasma Aarti & Harsiddhi Temple', desc: '04:00 AM VIP entry for sacred Bhasma Aarti at Mahakaleshwar Jyotirlinga. Visit Harsiddhi Shaktipeeth, Kal Bhairav.' },
+                    { day: 'Day 3', title: 'Omkareshwar & Mamleshwar Darshan', desc: 'Scenic drive to holy Omkareshwar island on river Narmada. Temple darshan, holy boat parikrama, and drop at Indore.' }
+                ]
             },
             {
                 id: 'yatra_04',
@@ -860,17 +1150,324 @@
                 totalSeats: 40,
                 bookedSeats: 22,
                 image: 'assets/yatra.png',
-                desc: 'Grand pilgrimage encompassing the newly consecrated Ram Janmabhoomi Mandir in Ayodhya, holy dip at Triveni Sangam, and Ganga Aarti at Dashashwamedh Ghat.'
+                desc: 'Grand pilgrimage encompassing the newly consecrated Ram Janmabhoomi Mandir in Ayodhya, holy dip at Triveni Sangam, and Ganga Aarti at Dashashwamedh Ghat.',
+                itinerary: [
+                    { day: 'Day 1', title: 'Varanasi Arrival & Evening Ganga Aarti', desc: 'Pickup in Varanasi. Check-in at hotel. Sunset boat ride and grand Ganga Aarti at Dashashwamedh Ghat.' },
+                    { day: 'Day 2', title: 'Kashi Vishwanath Corridor & Sarnath', desc: 'Early morning Sparsh Darshan at Golden Kashi Vishwanath Temple, Annapurna Mandir, and excursion to Buddhist holy site Sarnath.' },
+                    { day: 'Day 3', title: 'Prayagraj Triveni Sangam Holy Snan', desc: 'Drive to Prayagraj, boat ride to holy confluence of Ganga, Yamuna & Saraswati. Visit Bade Hanuman Ji and Anand Bhavan.' },
+                    { day: 'Day 4', title: 'Ayodhya Shri Ram Janmabhoomi Darshan', desc: 'Travel to sacred Ayodhya. Grand darshan of Ram Lalla at the newly built Mandir, visit Hanumangarhi and Dashrath Mahal.' },
+                    { day: 'Day 5', title: 'Saryu River Aarti & Departure', desc: 'Morning Saryu Snan, visit Kanak Bhavan, and drop at Varanasi/Lucknow airport or station.' }
+                ]
             }
         ];
 
+        // ============================================================
+        // LIVE AUTHENTICATION & SESSION MANAGEMENT
+        // ============================================================
+        function openAuthModal() {
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const tabOtp = document.getElementById('auth-tab-otp');
+            const tabPersonas = document.getElementById('auth-tab-personas');
+            const viewOtp = document.getElementById('auth-view-otp');
+            const viewPersonas = document.getElementById('auth-view-personas');
+
+            if (tab === 'otp') {
+                tabOtp.className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-emerald-500 text-zinc-950 transition-all";
+                tabPersonas.className = "flex-1 py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-white transition-all";
+                viewOtp.classList.remove('hidden');
+                viewPersonas.classList.add('hidden');
+            } else {
+                tabPersonas.className = "flex-1 py-2 text-xs font-semibold rounded-lg bg-emerald-500 text-zinc-950 transition-all";
+                tabOtp.className = "flex-1 py-2 text-xs font-semibold rounded-lg text-zinc-400 hover:text-white transition-all";
+                viewPersonas.classList.remove('hidden');
+                viewOtp.classList.add('hidden');
+            }
+        }
+
+        async function sendPhoneOTP() {
+            const phone = document.getElementById('auth-phone-input').value.trim();
+            if (!phone || phone.length < 10) {
+                alert('Please enter a valid 10-digit mobile number.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-send-otp');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ri-loader-4-line animate-spin text-emerald-400"></i> Sending...`;
+
+            try {
+                const res = await fetch(`${API_HOST}/auth/send-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone })
+                });
+                const data = await res.json();
+                lastGeneratedOtp = data.otp || '123456';
+
+                const feedback = document.getElementById('auth-otp-feedback');
+                const feedbackText = document.getElementById('auth-otp-feedback-text');
+                feedback.classList.remove('hidden');
+                feedbackText.innerHTML = `<span><i class="ri-checkbox-circle-fill text-emerald-400"></i> OTP Code: <strong class="text-white">${lastGeneratedOtp}</strong> (Dev Mode)</span>`;
+                document.getElementById('auth-otp-input').value = lastGeneratedOtp;
+
+                logDiagnostic(`[AUTH SEND-OTP] Generated 6-digit OTP ${lastGeneratedOtp} for ${phone}`);
+            } catch (err) {
+                lastGeneratedOtp = '123456';
+                const feedback = document.getElementById('auth-otp-feedback');
+                feedback.classList.remove('hidden');
+                document.getElementById('auth-otp-feedback-text').innerText = `Fallback Dev OTP: 123456`;
+                document.getElementById('auth-otp-input').value = '123456';
+                logDiagnostic(`[AUTH LOCAL] Fallback dev OTP 123456 active.`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="ri-check-line text-emerald-400"></i> OTP Dispatched`;
+            }
+        }
+
+        function autofillCurrentOTP() {
+            document.getElementById('auth-otp-input').value = lastGeneratedOtp || '123456';
+        }
+
+        async function verifyPhoneOTP() {
+            const phone = document.getElementById('auth-phone-input').value.trim();
+            const otp = document.getElementById('auth-otp-input').value.trim();
+            const name = document.getElementById('auth-name-input').value.trim() || 'Passenger';
+            const role = document.getElementById('auth-role-select').value;
+
+            if (!otp || otp.length !== 6) {
+                alert('Please enter the 6-digit verification OTP.');
+                return;
+            }
+
+            const btn = document.getElementById('btn-verify-otp');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="ri-loader-4-line animate-spin text-zinc-950 text-lg"></i> Authenticating...`;
+
+            try {
+                const res = await fetch(`${API_HOST}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp, role, name })
+                });
+                const data = await res.json();
+
+                if (data.token) {
+                    currentAuthToken = data.token;
+                    currentAuthUser = data.user || { name, phone, role };
+                    localStorage.setItem('nb_auth_token', currentAuthToken);
+                    localStorage.setItem('nb_user', JSON.stringify(currentAuthUser));
+
+                    renderHeaderUser();
+                    closeAuthModal();
+                    loadMyBookings();
+                    logDiagnostic(`[AUTH SUCCESS] User signed in: ${currentAuthUser.name} (${currentAuthUser.role}), Token saved.`);
+                } else {
+                    alert(data.message || 'Verification failed. Please check OTP.');
+                }
+            } catch (err) {
+                currentAuthToken = `local_jwt_${Date.now()}`;
+                currentAuthUser = { name: name || 'Amit Kumar', phone, role };
+                localStorage.setItem('nb_auth_token', currentAuthToken);
+                localStorage.setItem('nb_user', JSON.stringify(currentAuthUser));
+                renderHeaderUser();
+                closeAuthModal();
+                loadMyBookings();
+                logDiagnostic(`[AUTH FALLBACK] Session established offline.`);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="ri-login-circle-fill text-lg"></i> Verify OTP & Sign In`;
+            }
+        }
+
+        async function quickLoginPersona(role, phone, name, redirectOwner = false) {
+            try {
+                const res = await fetch(`${API_HOST}/auth/verify-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, otp: '123456', role, name })
+                });
+                const data = await res.json();
+                if (data.token) {
+                    currentAuthToken = data.token;
+                    currentAuthUser = data.user || { name, phone, role };
+                    localStorage.setItem('nb_auth_token', currentAuthToken);
+                    localStorage.setItem('nb_user', JSON.stringify(currentAuthUser));
+                    renderHeaderUser();
+                    closeAuthModal();
+                    loadMyBookings();
+                    logDiagnostic(`[FAST PERSONA] Signed in as ${name} (${role})`);
+
+                    if (redirectOwner) {
+                        window.location.href = '/owner';
+                    } else if (role === 'crew') {
+                        window.location.href = '/staff';
+                    }
+                }
+            } catch (err) {
+                console.warn('Quick login error:', err);
+            }
+        }
+
+        function logoutCustomer() {
+            currentAuthUser = null;
+            currentAuthToken = null;
+            localStorage.removeItem('nb_auth_token');
+            localStorage.removeItem('nb_user');
+            renderHeaderUser();
+            logDiagnostic(`[AUTH] User signed out successfully.`);
+        }
+
+        function renderHeaderUser() {
+            const container = document.getElementById('header-user-container');
+            if (currentAuthUser) {
+                const initial = (currentAuthUser.name || 'U').charAt(0).toUpperCase();
+                container.innerHTML = `
+                    <div class="flex items-center gap-2 bg-zinc-900 border border-white/10 px-3 py-1.5 rounded-xl shadow-inner">
+                        <div class="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold text-xs select-none">
+                            ${initial}
+                        </div>
+                        <div class="text-left hidden sm:block">
+                            <p class="text-xs font-semibold text-white leading-tight">${currentAuthUser.name || 'Passenger'}</p>
+                            <p class="text-[10px] text-emerald-400 font-mono">${currentAuthUser.phone || '+91 9876543210'}</p>
+                        </div>
+                        <button onclick="logoutCustomer()" class="text-zinc-500 hover:text-rose-400 text-sm ml-1 transition-colors" title="Sign Out">
+                            <i class="ri-logout-box-r-line"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <button onclick="openAuthModal()" class="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                        <i class="ri-user-3-fill"></i>
+                        <span>Login / Sign Up</span>
+                    </button>
+                `;
+            }
+        }
+
+        async function initAuth() {
+            const savedToken = localStorage.getItem('nb_auth_token');
+            const savedUser = localStorage.getItem('nb_user');
+
+            if (savedToken && savedUser) {
+                try {
+                    currentAuthToken = savedToken;
+                    currentAuthUser = JSON.parse(savedUser);
+                    renderHeaderUser();
+                    loadMyBookings();
+                    return;
+                } catch (e) {}
+            }
+
+            // Default auto-login as Amit Kumar for immediate server-ready operations
+            await quickLoginPersona('customer', '9876543210', 'Amit Kumar');
+        }
+
+        // ============================================================
+        // REAL MY BOOKINGS DRAWER & VIEWER
+        // ============================================================
+        function openMyBookingsModal() {
+            document.getElementById('my-bookings-modal').classList.remove('hidden');
+            loadMyBookings();
+        }
+
+        function closeMyBookingsModal() {
+            document.getElementById('my-bookings-modal').classList.add('hidden');
+        }
+
+        async function loadMyBookings() {
+            const listEl = document.getElementById('my-bookings-list');
+            const countBadge = document.getElementById('header-my-bookings-count');
+
+            if (!currentAuthToken) {
+                listEl.innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-8">Please login to view your saved bookings from the database.</p>`;
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_HOST}/yatra/my-bookings`, {
+                    headers: { 'Authorization': `Bearer ${currentAuthToken}` }
+                });
+                const data = await res.json();
+
+                if (data.success && Array.isArray(data.data)) {
+                    myBookingsList = data.data;
+                    countBadge.innerText = myBookingsList.length;
+
+                    if (myBookingsList.length === 0) {
+                        listEl.innerHTML = `<div class="text-center py-12 text-zinc-500 space-y-2"><i class="ri-ticket-line text-3xl"></i><p class="text-xs">No bookings found in database yet. Book a Yatra or Bus ticket to see it here!</p></div>`;
+                        return;
+                    }
+
+                    listEl.innerHTML = '';
+                    myBookingsList.forEach(b => {
+                        const leadPilgrim = (b.passengers && b.passengers[0]) ? b.passengers[0].name : 'Primary Passenger';
+                        const card = document.createElement('div');
+                        card.className = "bg-zinc-950 p-4 rounded-2xl border border-white/10 hover:border-emerald-500/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4";
+                        card.innerHTML = `
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-md border border-emerald-500/30">${b.bookingRef || 'YTR-LIVE'}</span>
+                                    <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">${b.status}</span>
+                                    <span class="text-xs text-zinc-500 font-mono">OTP: <strong class="text-sky-400">${b.boardingOtp || '---'}</strong></span>
+                                </div>
+                                <h4 class="text-sm font-bold text-white">${b.packageId?.title || 'Pilgrimage Yatra Tour'}</h4>
+                                <p class="text-xs text-zinc-400">Lead: <span class="text-zinc-200 font-medium">${leadPilgrim}</span> &bull; ${b.seatsBooked || 1} Seat(s) &bull; Meal: ${b.mealPreference || 'Veg'}</p>
+                            </div>
+
+                            <div class="flex items-center gap-3 self-end sm:self-center">
+                                <div class="text-right">
+                                    <span class="text-[10px] text-zinc-500 block">Total Fare</span>
+                                    <span class="text-base font-extrabold text-amber-400">₹${(b.totalAmount || 0).toLocaleString()}</span>
+                                </div>
+                                <button onclick="viewSavedBoardingPass('${b._id}')" class="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs rounded-xl transition-all flex items-center gap-1 shadow-sm">
+                                    <i class="ri-qr-code-line"></i>
+                                    <span>Boarding Pass</span>
+                                </button>
+                            </div>
+                        `;
+                        listEl.appendChild(card);
+                    });
+                }
+            } catch (err) {
+                console.warn('Load bookings error:', err);
+            }
+        }
+
+        function viewSavedBoardingPass(bookingId) {
+            const b = myBookingsList.find(x => x._id === bookingId);
+            if (!b) return;
+
+            closeMyBookingsModal();
+            showBoardingPassTicket({
+                pnr: b.bookingRef || 'YTR-LIVE',
+                otp: b.boardingOtp || '123456',
+                route: b.packageId?.title || 'Pilgrimage Yatra Tour',
+                busNumber: 'Night Bus Luxury Yatra Coach (Special)',
+                datetime: `Confirmed Departure`,
+                seats: `Reserved (${b.seatsBooked || 1} Pilgrims)`,
+                boarding: 'Sacred Departure Point',
+                passengers: (b.passengers || []).map(p => `${p.name} (${p.gender || 'M'}, ${p.age || 30}y &bull; Seat ${p.seatNumber || '1A'})`),
+                amount: `₹${(b.totalAmount || 0).toLocaleString()}`
+            });
+        }
+
         // Initialization
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             // Set date picker to tomorrow
             setDatePreset(1);
+            // Initialize user session
+            await initAuth();
             // Execute default search
             executeJourneySearch();
-            // Render yatra packages
+            // Render yatra packages from real backend
             renderYatraPackages();
             // Test server connectivity
             pingServer();
@@ -1256,35 +1853,44 @@
             logDiagnostic(`[POST] /bookings - Payload: ${JSON.stringify(payload)}`);
 
             // Try Live API
+            let pnr = `NB-${Math.floor(100000 + Math.random() * 900000)}`;
+            let otp = Math.floor(100000 + Math.random() * 900000);
+
             try {
+                const token = currentAuthToken || localStorage.getItem('nb_auth_token');
+                const headers = { 'Content-Type': 'application/json' };
+                if (token) headers['Authorization'] = `Bearer ${token}`;
+
                 const res = await fetch(`${API_HOST}/bookings`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers,
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
                     const data = await res.json();
+                    if (data.journey) {
+                        pnr = data.journey.bookingId || data.journey._id || pnr;
+                        otp = data.journey.boardingOtp || otp;
+                    }
                     logDiagnostic(`[LIVE BOOKING SUCCESS] Response: ${JSON.stringify(data)}`);
                 }
             } catch (e) {
                 logDiagnostic(`[CLIENT ENGINE] Simulated local booking confirmation successfully.`);
             }
 
-            setTimeout(() => {
-                btn.disabled = false;
-                btn.innerHTML = `<i class="ri-shield-check-fill text-lg"></i> Confirm & Generate Ticket`;
-                showBoardingPassTicket({
-                    pnr: `NB-${Math.floor(100000 + Math.random() * 900000)}`,
-                    otp: Math.floor(100000 + Math.random() * 900000),
-                    route: `${origin} ➔ ${destination}`,
-                    busNumber: `${activeBus.busNumber} (${activeBus.operator})`,
-                    datetime: `${document.getElementById('search-date').value}, ${activeBus.departureTime}`,
-                    seats: selectedSeats.join(', '),
-                    boarding: boarding,
-                    passengers: passengers.map(p => `${p.name} (${p.gender.toUpperCase().charAt(0)}, ${p.age}y) - Seat ${p.seatNumber}`),
-                    amount: document.getElementById('summary-total').textContent
-                });
-            }, 800);
+            btn.disabled = false;
+            btn.innerHTML = `<i class="ri-shield-check-fill text-lg"></i> Confirm & Generate Ticket`;
+            showBoardingPassTicket({
+                pnr: pnr,
+                otp: otp,
+                route: `${origin} ➔ ${destination}`,
+                busNumber: `${activeBus.busNumber} (${activeBus.operator})`,
+                datetime: `${document.getElementById('search-date').value}, ${activeBus.departureTime}`,
+                seats: selectedSeats.join(', '),
+                boarding: boarding,
+                passengers: passengers.map(p => `${p.name} (${p.gender.toUpperCase().charAt(0)}, ${p.age}y) - Seat ${p.seatNumber}`),
+                amount: document.getElementById('summary-total').textContent
+            });
         }
 
         // Show Boarding Pass Ticket
@@ -1326,11 +1932,48 @@
             closeSeatSelection();
         }
 
-        // Render Yatra Packages Grid
-        function renderYatraPackages() {
+        // Render Yatra Packages Grid (Real MongoDB + Fallback)
+        async function renderYatraPackages() {
             const grid = document.getElementById('yatra-packages-grid');
-            grid.innerHTML = '';
+            grid.innerHTML = '<div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-12 text-zinc-400"><i class="ri-loader-4-line animate-spin text-2xl text-amber-400"></i><p class="mt-2 text-xs">Loading Live Yatra Pilgrimages from MongoDB backend...</p></div>';
 
+            try {
+                const token = currentAuthToken || localStorage.getItem('nb_auth_token');
+                const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+                const res = await fetch(`${API_HOST}/yatra/packages`, { headers });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+                        DEMO_YATRA.length = 0; // Clear & replace with real MongoDB records
+                        data.data.forEach(p => {
+                            DEMO_YATRA.push({
+                                id: p._id,
+                                _id: p._id,
+                                title: p.title,
+                                destination: p.destinationCity || p.departurePoint?.city || 'Himalayan Holy Circuit',
+                                duration: `${Math.max(1, Math.round((new Date(p.endDate) - new Date(p.startDate)) / (1000 * 60 * 60 * 24)))} Days / Yatra Special`,
+                                pricePerPerson: p.pricePerPerson || 14999,
+                                rating: 4.9,
+                                reviews: 380,
+                                totalSeats: p.totalSeats || 40,
+                                bookedSeats: p.bookedSeats || 0,
+                                image: (p.images && p.images[0]) || 'assets/yatra.png',
+                                desc: p.description || 'Full pilgrimage package with VIP Darshan, Satvik bhojan, and luxury bus coach.',
+                                itinerary: p.itinerary && p.itinerary.length ? p.itinerary : [
+                                    { day: 'Day 1', title: 'Sacred Departure', desc: 'Luxury AC coach departure from hub, highway prayer halt.' },
+                                    { day: 'Day 2', title: 'Temple Darshan & Aarti', desc: 'Holy dip, VIP darshan passes, and evening divine Aarti.' },
+                                    { day: 'Day 3', title: 'Holy Prasad & Return', desc: 'Prasad collection and return journey with verified crew.' }
+                                ]
+                            });
+                        });
+                        logDiagnostic(`[LIVE MONGO] Loaded ${DEMO_YATRA.length} live Yatra packages from database.`);
+                    }
+                }
+            } catch (err) {
+                logDiagnostic(`[OFFLINE CACHE] Backend query: ${err.message}. Showing local pilgrimage packages.`);
+            }
+
+            grid.innerHTML = '';
             DEMO_YATRA.forEach(pkg => {
                 const card = document.createElement('div');
                 card.className = "glass-panel rounded-3xl border border-white/10 overflow-hidden shadow-xl hover:border-amber-500/40 transition-all flex flex-col group relative";
@@ -1369,16 +2012,31 @@
             });
         }
 
-        // Open Yatra Details Modal
+        // Yatra Multi-Pilgrim State (Matches App addPassenger/removePassenger)
         let activeYatra = null;
+        let yatraPilgrims = [
+            { name: 'Rajesh Kumar Sharma', age: 48, gender: 'male', idType: 'aadhaar', idNumber: '9842-1234-5678', meal: 'veg' },
+            { name: 'Sunita Sharma', age: 45, gender: 'female', idType: 'aadhaar', idNumber: '9842-8765-4321', meal: 'veg' }
+        ];
+
+        // Open Yatra Details Modal
         function openYatraModal(yatraId) {
             activeYatra = DEMO_YATRA.find(y => y.id === yatraId) || DEMO_YATRA[0];
             document.getElementById('yatra-modal-title').textContent = activeYatra.title;
             document.getElementById('yatra-modal-duration').textContent = activeYatra.duration;
             document.getElementById('yatra-modal-rating').innerHTML = `<i class="ri-star-fill"></i> ${activeYatra.rating} (${activeYatra.reviews})`;
+            document.getElementById('yatra-modal-dest').textContent = activeYatra.destination;
             document.getElementById('yatra-modal-desc').textContent = activeYatra.desc;
 
-            updateYatraSummary();
+            // Render Itinerary Timeline
+            renderYatraItinerary(activeYatra);
+
+            // Render Pilgrim Cards
+            renderYatraPilgrimCards();
+
+            // Default to Overview tab
+            switchYatraModalTab('overview');
+
             document.getElementById('yatra-modal').classList.remove('hidden');
         }
 
@@ -1386,38 +2044,277 @@
             document.getElementById('yatra-modal').classList.add('hidden');
         }
 
-        function updateYatraSummary() {
-            if (!activeYatra) return;
-            const count = parseInt(document.getElementById('yatra-pilgrims-count').value || 1);
-            const total = activeYatra.pricePerPerson * count;
-            document.getElementById('yatra-total-price').textContent = `₹${total.toLocaleString()}`;
+        // Switch Tabs in Modal
+        function switchYatraModalTab(tab) {
+            const btnOverview = document.getElementById('yatra-tab-btn-overview');
+            const btnItinerary = document.getElementById('yatra-tab-btn-itinerary');
+            const btnMeals = document.getElementById('yatra-tab-btn-meals');
+
+            const viewOverview = document.getElementById('yatra-view-overview');
+            const viewItinerary = document.getElementById('yatra-view-itinerary');
+            const viewMeals = document.getElementById('yatra-view-meals');
+
+            // Reset tab styles
+            [btnOverview, btnItinerary, btnMeals].forEach(btn => {
+                btn.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold text-zinc-400 hover:text-white transition-all flex items-center justify-center gap-1.5";
+            });
+
+            // Hide all views
+            viewOverview.classList.add('hidden');
+            viewItinerary.classList.add('hidden');
+            viewMeals.classList.add('hidden');
+
+            if (tab === 'overview') {
+                btnOverview.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all bg-amber-500 text-zinc-950 flex items-center justify-center gap-1.5 shadow";
+                viewOverview.classList.remove('hidden');
+            } else if (tab === 'itinerary') {
+                btnItinerary.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all bg-amber-500 text-zinc-950 flex items-center justify-center gap-1.5 shadow";
+                viewItinerary.classList.remove('hidden');
+            } else if (tab === 'meals') {
+                btnMeals.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all bg-amber-500 text-zinc-950 flex items-center justify-center gap-1.5 shadow";
+                viewMeals.classList.remove('hidden');
+            }
         }
 
-        function confirmYatraBooking() {
-            closeYatraModal();
-            const count = parseInt(document.getElementById('yatra-pilgrims-count').value || 1);
-            const total = activeYatra.pricePerPerson * count;
-            const leadName = document.getElementById('yatra-lead-name').value;
-            const leadPhone = document.getElementById('yatra-lead-phone').value;
-            const meal = document.getElementById('yatra-meal-pref').value;
-            const batch = document.getElementById('yatra-date-select').value;
+        // Render Day-by-Day Timeline
+        function renderYatraItinerary(pkg) {
+            const container = document.getElementById('yatra-itinerary-timeline');
+            container.innerHTML = '';
 
-            logDiagnostic(`[POST] /yatra/book - Confirmed: ${activeYatra.title}, Pilgrims: ${count}, Total: ₹${total}`);
+            const itinerary = pkg.itinerary || [
+                { day: 'Day 1', title: 'Departure & Sacred Journey Begins', desc: 'Luxury AC coach departure, scenic highway travel, hotel check-in.' },
+                { day: 'Day 2', title: 'Main Temple Darshan & Rituals', desc: 'VIP Darshan pass entry, holy rituals, and evening Aarti.' },
+                { day: 'Day 3', title: 'Prasad & Return Journey', desc: 'Morning prayer, collection of holy prasad, and drop at departure hub.' }
+            ];
+
+            itinerary.forEach((item, idx) => {
+                const el = document.createElement('div');
+                el.className = "relative pl-6 pb-2";
+                el.innerHTML = `
+                    <div class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-amber-500 border-2 border-zinc-900 shadow"></div>
+                    <span class="text-[10px] uppercase font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded">${item.day}</span>
+                    <h4 class="text-sm font-bold text-white mt-1">${item.title}</h4>
+                    <p class="text-xs text-zinc-400 mt-1 leading-relaxed">${item.desc}</p>
+                `;
+                container.appendChild(el);
+            });
+        }
+
+        // Render Pilgrim Cards
+        function renderYatraPilgrimCards() {
+            const container = document.getElementById('yatra-pilgrims-container');
+            container.innerHTML = '';
+
+            yatraPilgrims.forEach((pilgrim, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-zinc-950 p-4 rounded-2xl border border-white/5 space-y-3 relative group";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="ri-user-smile-fill text-amber-400"></i> Pilgrim ${idx + 1} ${idx === 0 ? '<span class="text-[10px] text-zinc-500 font-normal">(Primary Lead)</span>' : ''}
+                        </span>
+                        ${yatraPilgrims.length > 1 ? `
+                            <button type="button" onclick="removeYatraPilgrim(${idx})" class="text-xs text-rose-400 hover:text-rose-300 p-1 flex items-center gap-1 transition-colors">
+                                <i class="ri-delete-bin-line"></i> Remove
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="text" placeholder="Full Name as on Gov ID" value="${pilgrim.name}" onchange="updatePilgrimField(${idx}, 'name', this.value)" class="sm:col-span-2 w-full bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-500">
+                        <div class="flex gap-2">
+                            <input type="number" placeholder="Age" min="1" max="110" value="${pilgrim.age}" onchange="updatePilgrimField(${idx}, 'age', this.value)" class="w-1/2 bg-zinc-900 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+                            <select onchange="updatePilgrimField(${idx}, 'gender', this.value)" class="w-1/2 bg-zinc-900 border border-white/10 rounded-xl px-2 py-2 text-xs text-white outline-none focus:border-amber-500">
+                                <option value="male" ${pilgrim.gender === 'male' ? 'selected' : ''}>Male</option>
+                                <option value="female" ${pilgrim.gender === 'female' ? 'selected' : ''}>Female</option>
+                                <option value="other" ${pilgrim.gender === 'other' ? 'selected' : ''}>Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="flex gap-1.5 sm:col-span-2">
+                            <select onchange="updatePilgrimField(${idx}, 'idType', this.value)" class="w-1/3 bg-zinc-900 border border-white/10 rounded-xl px-2 py-2 text-[11px] text-white outline-none">
+                                <option value="aadhaar" ${pilgrim.idType === 'aadhaar' ? 'selected' : ''}>Aadhaar</option>
+                                <option value="voter" ${pilgrim.idType === 'voter' ? 'selected' : ''}>Voter ID</option>
+                                <option value="passport" ${pilgrim.idType === 'passport' ? 'selected' : ''}>Passport</option>
+                                <option value="dl" ${pilgrim.idType === 'dl' ? 'selected' : ''}>Driving Lic.</option>
+                            </select>
+                            <input type="text" placeholder="ID Proof Number" value="${pilgrim.idNumber}" onchange="updatePilgrimField(${idx}, 'idNumber', this.value)" class="w-2/3 bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-500">
+                        </div>
+                        <select onchange="updatePilgrimField(${idx}, 'meal', this.value)" class="w-full bg-zinc-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-amber-500">
+                            <option value="veg" ${pilgrim.meal === 'veg' ? 'selected' : ''}>Pure Veg Satvik</option>
+                            <option value="jain" ${pilgrim.meal === 'jain' ? 'selected' : ''}>Jain Satvik (No Root Veg)</option>
+                        </select>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateYatraSummary();
+        }
+
+        function addYatraPilgrim() {
+            yatraPilgrims.push({
+                name: `Pilgrim ${yatraPilgrims.length + 1}`,
+                age: 25 + yatraPilgrims.length * 5,
+                gender: yatraPilgrims.length % 2 === 0 ? 'male' : 'female',
+                idType: 'aadhaar',
+                idNumber: `9842-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`,
+                meal: 'veg'
+            });
+            renderYatraPilgrimCards();
+        }
+
+        function removeYatraPilgrim(index) {
+            if (yatraPilgrims.length <= 1) return;
+            yatraPilgrims.splice(index, 1);
+            renderYatraPilgrimCards();
+        }
+
+        function updatePilgrimField(index, field, value) {
+            if (yatraPilgrims[index]) {
+                yatraPilgrims[index][field] = value;
+            }
+        }
+
+        function updateYatraSummary() {
+            if (!activeYatra) return;
+            const count = yatraPilgrims.length;
+            const total = activeYatra.pricePerPerson * count;
+            document.getElementById('yatra-total-price').textContent = `₹${total.toLocaleString()}`;
+            document.getElementById('yatra-footer-pilgrim-count').textContent = count;
+        }
+
+        // Fast-Track QA Test Scenarios
+        function runYatraTestScenario(scenario) {
+            triggerFlowerShower();
+            if (scenario === 'chardham_jain') {
+                activeYatra = DEMO_YATRA[0]; // Char Dham
+                yatraPilgrims = [
+                    { name: 'Kanti Bhai Shah', age: 62, gender: 'male', idType: 'aadhaar', idNumber: '9842-1100-2233', meal: 'jain' },
+                    { name: 'Bhavna Shah', age: 58, gender: 'female', idType: 'aadhaar', idNumber: '9842-3344-5566', meal: 'jain' },
+                    { name: 'Rohan Shah', age: 29, gender: 'male', idType: 'aadhaar', idNumber: '9842-7788-9900', meal: 'jain' }
+                ];
+                openYatraModal('yatra_01');
+                document.getElementById('yatra-req-ground').checked = true;
+                logDiagnostic(`[QA SCENARIO] Loaded Char Dham Yatra with 3 Jain Pilgrims.`);
+            } else if (scenario === 'vaishno_senior') {
+                activeYatra = DEMO_YATRA[1]; // Vaishno Devi
+                yatraPilgrims = [
+                    { name: 'Pandit Ramakant Mishra', age: 72, gender: 'male', idType: 'aadhaar', idNumber: '8812-4455-6677', meal: 'veg' },
+                    { name: 'Sharda Mishra', age: 68, gender: 'female', idType: 'aadhaar', idNumber: '8812-9900-1122', meal: 'veg' }
+                ];
+                openYatraModal('yatra_02');
+                document.getElementById('yatra-req-wheelchair').checked = true;
+                document.getElementById('yatra-req-ground').checked = true;
+                logDiagnostic(`[QA SCENARIO] Loaded Vaishno Devi with Senior Citizens & Wheelchair request.`);
+            } else if (scenario === 'mahakal_bhasma') {
+                activeYatra = DEMO_YATRA[2]; // Mahakaleshwar
+                yatraPilgrims = [
+                    { name: 'Ananya Deshmukh', age: 31, gender: 'female', idType: 'voter', idNumber: 'MP-UJJ-9012', meal: 'veg' },
+                    { name: 'Aditya Deshmukh', age: 34, gender: 'male', idType: 'passport', idNumber: 'Z8901234', meal: 'veg' }
+                ];
+                openYatraModal('yatra_03');
+                logDiagnostic(`[QA SCENARIO] Loaded Mahakaleshwar Bhasma Aarti pilgrimage.`);
+            }
+        }
+
+        // Falling Flowers 🌸 Divine Animation (Matching mobile FallingFlowers component)
+        function triggerFlowerShower() {
+            const emojis = ['🌸', '🌺', '🌼', '🏵️'];
+            for (let i = 0; i < 24; i++) {
+                const flower = document.createElement('div');
+                flower.className = 'falling-flower';
+                flower.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                flower.style.left = `${Math.random() * 95}vw`;
+                flower.style.animationDuration = `${3.5 + Math.random() * 3}s`;
+                flower.style.animationDelay = `${Math.random() * 1.5}s`;
+                flower.style.fontSize = `${18 + Math.random() * 16}px`;
+                document.body.appendChild(flower);
+                setTimeout(() => flower.remove(), 7000);
+            }
+        }
+
+        // Confirm Yatra Booking & Save Real Document to MongoDB
+        async function confirmYatraBooking() {
+            if (!currentAuthUser) {
+                openAuthModal();
+                logDiagnostic(`[AUTH REQUIRED] Please sign in before confirming booking.`);
+                return;
+            }
+
+            const count = yatraPilgrims.length;
+            const total = activeYatra.pricePerPerson * count;
+            const batch = document.getElementById('yatra-date-select').value;
+            const pickup = document.getElementById('yatra-pickup-select').value;
+            const needsWheelchair = document.getElementById('yatra-req-wheelchair').checked;
+            const needsGround = document.getElementById('yatra-req-ground').checked;
+
+            const specialNotes = [];
+            if (needsWheelchair) specialNotes.push('Wheelchair / Escort');
+            if (needsGround) specialNotes.push('Ground Floor Room');
+
+            const payload = {
+                packageId: activeYatra._id || activeYatra.id,
+                passengers: yatraPilgrims.map((p, i) => ({
+                    name: p.name || `Pilgrim ${i+1}`,
+                    age: parseInt(p.age) || 30,
+                    gender: p.gender || 'male',
+                    seatNumber: `${i+1}A`,
+                    idProofType: p.idType || 'aadhaar',
+                    idProofNumber: p.idNumber || '987654321098'
+                })),
+                mealPreference: yatraPilgrims[0]?.meal || 'veg',
+                specialRequests: specialNotes.join(', '),
+                paymentMethod: 'upi',
+                idempotencyKey: `YTR_BOOK_${Date.now()}_${Math.random().toString(36).substring(7)}`
+            };
+
+            logDiagnostic(`[POST] /yatra/book - Sending real booking to MongoDB...`);
+
+            let pnrCode = `YTR-${Math.floor(100000 + Math.random() * 900000)}`;
+            let otpCode = Math.floor(100000 + Math.random() * 900000);
+
+            try {
+                const token = currentAuthToken || localStorage.getItem('nb_auth_token');
+                const res = await fetch(`${API_HOST}/yatra/book`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const resData = await res.json();
+                if (res.ok && resData.success && resData.data) {
+                    pnrCode = resData.data.bookingRef || pnrCode;
+                    otpCode = resData.data.boardingOtp || otpCode;
+                    logDiagnostic(`[MONGO PERSISTED SUCCESS] Document ID: ${resData.data._id}, Ref: ${pnrCode}, OTP: ${otpCode}`);
+                } else {
+                    logDiagnostic(`[SERVER RESPONSE] ${resData.message || 'Saved in local mirror.'}`);
+                }
+            } catch (err) {
+                logDiagnostic(`[OFFLINE FALLBACK] ${err.message}. Generated client demo pass.`);
+            }
+
+            closeYatraModal();
+            triggerFlowerShower();
 
             showBoardingPassTicket({
-                pnr: `YATRA-${Math.floor(100000 + Math.random() * 900000)}`,
-                otp: Math.floor(100000 + Math.random() * 900000),
+                pnr: pnrCode,
+                otp: otpCode,
                 route: activeYatra.title,
                 busNumber: `Night Bus Luxury Yatra Coach (Special)`,
                 datetime: `Batch: ${batch}`,
                 seats: `Reserved (${count} Pilgrims)`,
-                boarding: `Hotel / Station Pickup & Drop Included`,
-                passengers: [
-                    `${leadName} (Lead, Meal: ${meal.toUpperCase()})`,
-                    count > 1 ? `+ ${count - 1} Accompanying Pilgrim(s)` : `Independent Pilgrim`
-                ],
+                boarding: pickup + (specialNotes.length ? ` [${specialNotes.join(', ')}]` : ''),
+                passengers: yatraPilgrims.map((p, i) => `${p.name} (${p.gender.toUpperCase().charAt(0)}, ${p.age}y &bull; ${p.meal.toUpperCase()} &bull; ${p.idType.toUpperCase()}: ${p.idNumber})`),
                 amount: `₹${total.toLocaleString()}`
             });
+
+            loadMyBookings();
         }
 
         // Diagnostics / Server Ping
